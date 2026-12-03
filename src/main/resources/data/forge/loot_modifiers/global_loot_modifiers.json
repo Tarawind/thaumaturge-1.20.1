@@ -1,0 +1,10 @@
+{
+  "entries": [
+    "thaumaturge:treasure_rare",
+    "thaumaturge:treasure_uncommon",
+    "thaumaturge:treasure_common",
+    "thaumaturge:library_knowledge",
+    "thaumaturge:village_smith_quicksilver"
+  ],
+  "replace": false
+}

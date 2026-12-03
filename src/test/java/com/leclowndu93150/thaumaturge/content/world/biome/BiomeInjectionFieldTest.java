@@ -1,0 +1,162 @@
+package com.leclowndu93150.thaumaturge.content.world.biome;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * The injected biomes have to use the 1.21.1 reference's Lithostitched regions, not an arbitrary noise field: 500-block
+ * cells and the reference weights (default 100, magical 60, tainted 10). These assertions measure the resulting cell
+ * size and share of each replacement, which is what a player sees as a biome.
+ */
+class BiomeInjectionFieldTest {
+    private static final int SAMPLES = 512;
+    private static final long SEED = 0x5EED_1234_ABCDL;
+
+    @Test
+    void regionValuesStayNormalisedAndVary() {
+        double min = Double.MAX_VALUE;
+        double max = -Double.MAX_VALUE;
+        for (int z = -SAMPLES; z < SAMPLES; z += 3) {
+            for (int x = -SAMPLES; x < SAMPLES; x += 3) {
+                double value = BiomeInjection.regionValue(x, z, SEED);
+                min = Math.min(min, value);
+                max = Math.max(max, value);
+            }
+        }
+        assertTrue(min >= 0.0 && max < 1.0, "region value outside [0, 1): " + min + " .. " + max);
+        assertTrue(max - min > 0.8, "region value is too flat to divide into regions: " + min + " .. " + max);
+    }
+
+    @Test
+    void cellsAreAboutFiveHundredBlocksAcross() {
+        // Sampling in quart coordinates, as the biome source does: 500 blocks is 125 quart samples.
+        double runTotal = 0.0;
+        int runCount = 0;
+        for (int z = 0; z < SAMPLES; z++) {
+            BiomeInjection.Region previous = null;
+            int run = 0;
+            for (int x = 0; x < SAMPLES; x++) {
+                BiomeInjection.Region region =
+                        BiomeInjection.regionFor(BiomeInjection.Target.FOREST, x * 4, z * 4, SEED);
+                if (region == previous) {
+                    run++;
+                } else {
+                    if (previous != null) {
+                        runTotal += run;
+                        runCount++;
+                    }
+                    previous = region;
+                    run = 1;
+                }
+            }
+            runTotal += run;
+            runCount++;
+        }
+        double meanRun = runTotal / runCount;
+        // A 500-block cell is 125 quart samples across; Voronoi boundaries shorten a row's average run somewhat.
+        assertTrue(meanRun >= 70.0, "biome regions average only " + meanRun + " quart samples across");
+    }
+
+    @Test
+    void cellBoundariesAreFiveHundredBlocksApart() {
+        // The reference's fast_noise config uses frequency 0.002 in block coordinates, so cell boundaries are 500
+        // blocks apart. Measure the distance between value changes along a long line, not a single sample.
+        int changes = 0;
+        double previous = BiomeInjection.regionValue(0, 0, SEED);
+        for (int x = 1; x <= 50_000; x++) {
+            double value = BiomeInjection.regionValue(x, 0, SEED);
+            if (value != previous) {
+                changes++;
+                previous = value;
+            }
+        }
+        assertTrue(changes > 75 && changes < 125, "cells changed " + changes + " times in 50,000 blocks");
+        double meanSpan = 50_000.0 / Math.max(1, changes);
+        assertTrue(meanSpan > 400.0 && meanSpan < 600.0, "mean cell span " + meanSpan + " blocks");
+    }
+
+    @Test
+    void forestUsesTheReferenceRegionShares() {
+        // Sample block positions a cell apart over 200,000 blocks; sampling inside one 500-block cell would only
+        // repeat that one cell's value and make this share meaningless.
+        int magical = 0;
+        int tainted = 0;
+        int total = 0;
+        for (int z = -200_000; z <= 200_000; z += 500) {
+            for (int x = -200_000; x <= 200_000; x += 500) {
+                switch (BiomeInjection.regionFor(BiomeInjection.Target.FOREST, x, z, SEED)) {
+                    case MAGICAL -> magical++;
+                    case TAINTED -> tainted++;
+                    case DEFAULT -> {}
+                }
+                total++;
+            }
+        }
+        double magicalShare = magical / (double) total;
+        double taintedShare = tainted / (double) total;
+        // 60/170 = 0.353 and 10/170 = 0.059. Wide tolerances keep this deterministic while proving the mapping.
+        assertTrue(magicalShare > 0.30 && magicalShare < 0.41, "magical share " + magicalShare);
+        assertTrue(taintedShare > 0.03 && taintedShare < 0.09, "tainted share " + taintedShare);
+        assertTrue(taintedShare < magicalShare, "tainted lands must be rarer than magical forest");
+    }
+
+    @Test
+    void beachCanOnlyBeTaintedAndCavesOnlyMagical() {
+        int beachTainted = 0;
+        int beachMagical = 0;
+        int cavesMagical = 0;
+        int cavesTainted = 0;
+        for (int i = 0; i < 100_000; i++) {
+            int x = (i % 317) * 1_000;
+            int z = (i / 317) * 1_000;
+            if (BiomeInjection.regionFor(BiomeInjection.Target.BEACH, x, z, SEED)
+                    == BiomeInjection.Region.TAINTED) {
+                beachTainted++;
+            }
+            if (BiomeInjection.regionFor(BiomeInjection.Target.BEACH, x, z, SEED)
+                    == BiomeInjection.Region.MAGICAL) {
+                beachMagical++;
+            }
+            if (BiomeInjection.regionFor(BiomeInjection.Target.LUSH_CAVES, x, z, SEED)
+                    == BiomeInjection.Region.MAGICAL) {
+                cavesMagical++;
+            }
+            if (BiomeInjection.regionFor(BiomeInjection.Target.LUSH_CAVES, x, z, SEED)
+                    == BiomeInjection.Region.TAINTED) {
+                cavesTainted++;
+            }
+        }
+        assertEquals(0, beachMagical, "the magical region does not include beaches");
+        assertEquals(0, cavesTainted, "the tainted region does not include lush caves");
+        // 10/110 = 0.091 for beaches, 60/160 = 0.375 for lush caves.
+        assertTrue(beachTainted > 6_000 && beachTainted < 12_000, "beach tainted samples " + beachTainted);
+        assertTrue(cavesMagical > 30_000 && cavesMagical < 45_000, "cave magical samples " + cavesMagical);
+    }
+
+    @Test
+    void magicalAndTaintedDecisionsComeFromOneRegionValue() {
+        // The reference region manager samples one density function for every biome. If each target had a separate
+        // salt, a beach could be tainted in a cell where the forest is still default; that must never happen.
+        for (int z = -100_000; z <= 100_000; z += 1_000) {
+            for (int x = -100_000; x <= 100_000; x += 1_000) {
+                BiomeInjection.Region forest = BiomeInjection.regionFor(BiomeInjection.Target.FOREST, x, z, SEED);
+                BiomeInjection.Region beach = BiomeInjection.regionFor(BiomeInjection.Target.BEACH, x, z, SEED);
+                BiomeInjection.Region caves =
+                        BiomeInjection.regionFor(BiomeInjection.Target.LUSH_CAVES, x, z, SEED);
+                if (beach == BiomeInjection.Region.TAINTED) {
+                    assertFalse(
+                            forest == BiomeInjection.Region.DEFAULT,
+                            "beach tainted in a forest-default cell at " + x + "," + z);
+                }
+                if (caves == BiomeInjection.Region.MAGICAL) {
+                    assertFalse(
+                            forest == BiomeInjection.Region.DEFAULT,
+                            "caves magical in a forest-default cell at " + x + "," + z);
+                }
+            }
+        }
+    }
+}

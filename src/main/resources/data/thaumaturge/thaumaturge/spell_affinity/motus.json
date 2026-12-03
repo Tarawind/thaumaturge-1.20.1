@@ -1,0 +1,24 @@
+{
+  "entity": [
+    {
+      "type": "thaumaturge:knockback",
+      "lift": 0.1,
+      "per_power": 0.3
+    }
+  ],
+  "fx": "thaumaturge:mote",
+  "imbue": [
+    {
+      "type": "thaumaturge:mob_effect",
+      "effect": "minecraft:speed",
+      "max_amplifier": 2,
+      "per_duration": 200.0,
+      "per_power": 0.5,
+      "ticks": 200.0
+    }
+  ],
+  "research": {
+    "entry": "thaumaturge:focus_projectile"
+  },
+  "sound": "minecraft:entity.firework_rocket.blast"
+}

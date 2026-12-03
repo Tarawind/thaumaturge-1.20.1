@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "N": {
+      "tag": "forge:gems/quartz"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    }
+  },
+  "pattern": [
+    "I I",
+    "INI",
+    " S "
+  ],
+  "research": {
+    "entry": "thaumaturge:tubes"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:resonator"
+  },
+  "vis": 50
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "thaumaturge:eldritch_rock"
+  },
+  "result": "thaumaturge:stairs_eldritch_rock"
+}

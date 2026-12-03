@@ -1,0 +1,63 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "thaumaturge:noop"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "thaumaturge:crystal_terra",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "size": "1"
+                  }
+                }
+              ],
+              "count": 2.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "thaumaturge:crystal_terra",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "size": "2"
+                  }
+                }
+              ],
+              "count": 3.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "thaumaturge:crystal_terra",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "size": "3"
+                  }
+                }
+              ],
+              "count": 4.0,
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "thaumaturge:essentia_crystal"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "thaumaturge:blocks/crystal_terra"
+}

@@ -1,0 +1,64 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 32,
+      "aspect": "thaumaturge:volatus"
+    },
+    {
+      "amount": 32,
+      "aspect": "thaumaturge:potentia"
+    },
+    {
+      "amount": 32,
+      "aspect": "thaumaturge:machina"
+    },
+    {
+      "amount": 16,
+      "aspect": "thaumaturge:motus"
+    }
+  ],
+  "catalyst": {
+    "item": "minecraft:leather_chestplate"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "tag": "forge:planks/greatwood"
+    },
+    {
+      "tag": "forge:planks/greatwood"
+    },
+    {
+      "item": "minecraft:comparator"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "tag": "forge:ingots/iron"
+    }
+  ],
+  "instability": 6,
+  "research": {
+    "entry": "thaumaturge:thaumostatic_harness"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:thaumostatic_harness",
+    "tag": {
+      "Damage": 0
+    }
+  }
+}

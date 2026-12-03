@@ -1,0 +1,41 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aqua"
+    },
+    {
+      "aspect": "thaumaturge:perditio"
+    },
+    {
+      "aspect": "thaumaturge:ordo"
+    }
+  ],
+  "key": {
+    "A": {
+      "item": "thaumaturge:tube_valve"
+    },
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "P": {
+      "tag": "forge:planks/greatwood"
+    },
+    "V": {
+      "item": "thaumaturge:tube"
+    }
+  },
+  "pattern": [
+    "IAI",
+    "VPV",
+    "IAI"
+  ],
+  "research": {
+    "entry": "thaumaturge:tubes"
+  },
+  "result": {
+    "Count": 2,
+    "id": "thaumaturge:alchemical_construct"
+  },
+  "vis": 75
+}

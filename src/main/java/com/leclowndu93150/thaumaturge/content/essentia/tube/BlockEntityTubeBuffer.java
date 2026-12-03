@@ -1,0 +1,341 @@
+package com.leclowndu93150.thaumaturge.content.essentia.tube;
+import com.leclowndu93150.thaumaturge.port.PortUtil;
+
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.casters.IInteractWithCaster;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaPull;
+import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaConduit;
+import com.leclowndu93150.thaumaturge.content.blockentity.AbstractSyncedBlockEntity;
+import com.leclowndu93150.thaumaturge.content.essentia.cadence.IntervalTimer;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.buffer.BufferSides;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.buffer.BufferSuctionPolicy;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.buffer.ChokeLevel;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.buffer.PullCandidate;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.buffer.PullSelector;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.buffer.StrongerPullCheck;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.buffer.TakeVerdict;
+import com.leclowndu93150.thaumaturge.registry.TTBlockEntities;
+import com.leclowndu93150.thaumaturge.registry.TTSounds;
+import com.leclowndu93150.thaumaturge.serialization.TTNbt;
+import com.mojang.serialization.Codec;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
+
+public final class BlockEntityTubeBuffer extends AbstractSyncedBlockEntity
+        implements IEssentiaConduit, IInteractWithCaster {
+    public static final int MAX_AMOUNT = 10;
+
+    private static final String CONTENTS_KEY = "Contents";
+    private static final String CHOKED_KEY = "Choked";
+    private static final String OPEN_KEY = "Open";
+    private static final String FACING_KEY = "Facing";
+    private static final Direction[] DIRECTIONS = Direction.values();
+    private static final int BELLOWS_RECOUNT_TICKS = 20;
+    private static final int PULL_TICKS = 5;
+    private static final int SINGLE_UNIT = 1;
+    private static final int FIRST_SIDE = 0;
+    private static final int NO_ARM = -1;
+    private static final int NO_SUCTION = 0;
+    private static final float SQUEAK_VOLUME = 0.5F;
+    private static final float SQUEAK_PITCH_BASE = 1.6F;
+    private static final float SQUEAK_PITCH_SPREAD = 0.2F;
+    private static final float TOOL_VOLUME = 0.5F;
+    private static final float TOOL_PITCH_BASE = 0.95F;
+    private static final float TOOL_PITCH_SPREAD = 0.15F;
+
+    private final BufferSides sides = new BufferSides();
+    private final BufferSuctionPolicy suctionPolicy = new BufferSuctionPolicy();
+    private final StrongerPullCheck strongerPull = new StrongerPullCheck(sides, suctionPolicy);
+    private final PullSelector pullSelector = new PullSelector(sides, suctionPolicy);
+    private final IntervalTimer bellowsTimer = IntervalTimer.firingAfterFullPeriod(BELLOWS_RECOUNT_TICKS);
+    private final IntervalTimer pullTimer = IntervalTimer.firingAfterFullPeriod(PULL_TICKS);
+    private AspectList contents = AspectList.EMPTY;
+    private Direction facing = Direction.NORTH;
+
+    public BlockEntityTubeBuffer(BlockPos pos, BlockState state) {
+        super(TTBlockEntities.TUBE_BUFFER.get(), pos, state);
+    }
+
+    public AspectList heldAspects() {
+        return contents;
+    }
+
+    public int chokedSide(Direction side) {
+        return sides.choke(side).ordinal();
+    }
+
+    public void cycleChokedSide(Direction side) {
+        sides.cycleChoke(side);
+        setChangedAndSync();
+    }
+
+    public boolean[] sideOpenFlags() {
+        return sides.openFlags();
+    }
+
+    public boolean isSideOpen(Direction side) {
+        return sides.isOpen(side);
+    }
+
+    public void setOpenSide(Direction side, boolean open) {
+        sides.setOpen(side, open);
+        setChangedAndSync();
+    }
+
+    public boolean toggleOpenSide(Direction side) {
+        boolean open = !isSideOpen(side);
+        setOpenSide(side, open);
+        return open;
+    }
+
+    public Direction placedFacing() {
+        return facing;
+    }
+
+    public void setFacingForPlacement(@Nullable LivingEntity placer) {
+        facing = facingFor(placer);
+        setChangedAndSync();
+    }
+
+    private static Direction facingFor(@Nullable LivingEntity placer) {
+        if (placer == null) {
+            return Direction.NORTH;
+        }
+        return Direction.orderedByNearest(placer)[0].getOpposite();
+    }
+
+    @Override
+    public boolean onCasterRightClick(
+            Level level, ItemStack casterStack, Player player, BlockPos pos, Direction side, InteractionHand hand) {
+        if (level.isClientSide()) {
+            return true;
+        }
+        BlockHitResult hit = BlockEssentiaTransport.traceLook(level, player, pos);
+        if (hit == null) {
+            return false;
+        }
+        int arm = resolveClickPart(
+                BlockEssentiaTransport.resolveSubHit(level.getBlockState(pos), hit, pos), hit.getDirection());
+        boolean handled = arm != NO_ARM && handleCasterClick(arm, player.isShiftKeyDown());
+        if (handled) {
+            player.swing(hand);
+        }
+        return handled;
+    }
+
+    int resolveClickPart(int part, Direction hitFace) {
+        return part == TubeGeometry.CORE_HIT && !isSideOpen(hitFace) ? hitFace.ordinal() : part;
+    }
+
+    public boolean handleCasterClick(int part, boolean sneaking) {
+        if (level == null || part < 0 || part >= DIRECTIONS.length) {
+            return false;
+        }
+        Direction side = DIRECTIONS[part];
+        if (sneaking) {
+            cycleChokedSide(side);
+            playClickSound(level, TTSounds.SQUEEK.get(), SQUEAK_VOLUME, SQUEAK_PITCH_BASE, SQUEAK_PITCH_SPREAD);
+            return true;
+        }
+        boolean open = toggleOpenSide(side);
+        BlockEssentiaTransport.syncNeighbourSide(level, worldPosition, side, open);
+        playClickSound(level, TTSounds.TOOL.get(), TOOL_VOLUME, TOOL_PITCH_BASE, TOOL_PITCH_SPREAD);
+        return true;
+    }
+
+    public void tickServer(Level level, BlockPos pos, BlockState state) {
+        if (suctionPolicy.needsCount() || bellowsTimer.advance()) {
+            suctionPolicy.recount(level, pos);
+        }
+        if (pullTimer.advance() && !isFull()) {
+            pullFromNeighbour(level, pos);
+        }
+    }
+
+    private void pullFromNeighbour(Level level, BlockPos pos) {
+        int from = FIRST_SIDE;
+        while (from < DIRECTIONS.length) {
+            PullCandidate candidate = pullSelector.select(level, pos, from);
+            if (candidate == null || transfer(candidate)) {
+                return;
+            }
+            from = candidate.side().ordinal() + 1;
+        }
+    }
+
+    private void playClickSound(Level world, SoundEvent sound, float volume, float pitchBase, float pitchSpread) {
+        world.playSound(
+                null,
+                worldPosition,
+                sound,
+                SoundSource.BLOCKS,
+                volume,
+                pitchBase + world.getRandom().nextFloat() * pitchSpread);
+    }
+
+    public int heldTotal() {
+        return contents.totalAmount();
+    }
+
+    public int fill(ResourceKey<IAspect> aspect, int amount) {
+        Holder<IAspect> resolved = Aspects.resolve(level, aspect);
+        return resolved == null ? 0 : addUnit(resolved, amount);
+    }
+
+    private int addUnit(Holder<IAspect> aspect, int amount) {
+        if (amount != SINGLE_UNIT || isFull()) {
+            return 0;
+        }
+        contents = contents.add(aspect, SINGLE_UNIT);
+        setChangedAndSync();
+        return SINGLE_UNIT;
+    }
+
+    public boolean drain(Holder<IAspect> aspect, int amount) {
+        if (amount < SINGLE_UNIT || contents.amountOf(aspect) < amount) {
+            return false;
+        }
+        contents = contents.remove(aspect, amount);
+        setChangedAndSync();
+        return true;
+    }
+
+    private boolean openOn(@Nullable Direction side) {
+        return side != null && sides.isOpen(side);
+    }
+
+    public int bellowsCount() {
+        return suctionPolicy.bellowsCount();
+    }
+
+    private boolean isFull() {
+        return heldTotal() >= MAX_AMOUNT;
+    }
+
+    private boolean transfer(PullCandidate candidate) {
+        Direction towardPeer = candidate.side().getOpposite();
+        if (candidate.peer().extract(candidate.aspect(), SINGLE_UNIT, towardPeer, false) <= 0) {
+            return false;
+        }
+        addUnit(candidate.aspect(), SINGLE_UNIT);
+        return true;
+    }
+
+    @Override
+    public EssentiaPull pull(@Nullable Direction side) {
+        ChokeLevel level = side == null ? ChokeLevel.NORMAL : sides.choke(side);
+        return EssentiaPull.any(suctionPolicy.offered(level));
+    }
+
+    @Override
+    public int pullThreshold() {
+        return NO_SUCTION;
+    }
+
+    @Override
+    public boolean connectsOn(Direction side) {
+        return openOn(side);
+    }
+
+    @Override
+    public int heldAmount(@Nullable Direction side) {
+        return heldTotal();
+    }
+
+    @Override
+    public @Nullable Holder<IAspect> heldAspect(@Nullable Direction side) {
+        if (contents.isEmpty()) {
+            return null;
+        }
+        List<AspectInstance> held = contents.entries();
+        AspectInstance chosen =
+                level == null ? held.get(0) : held.get(level.getRandom().nextInt(held.size()));
+        return chosen.aspect();
+    }
+
+    @Override
+    public int extract(Holder<IAspect> kind, int amount, Direction side, boolean simulate) {
+        if (side == null || !releasesOn(side)) {
+            return 0;
+        }
+        boolean outbid = level != null && strongerPull.verdict(level, worldPosition, kind, side) == TakeVerdict.OUTBID;
+        int moved = Math.min(amount, contents.amountOf(kind));
+        if (outbid || moved < SINGLE_UNIT) {
+            return 0;
+        }
+        if (simulate) {
+            return moved;
+        }
+        boolean removed = drain(kind, moved);
+        return removed ? moved : 0;
+    }
+
+    @Override
+    public boolean releasesOn(Direction side) {
+        return openOn(side);
+    }
+
+    @Override
+    public int insert(Holder<IAspect> kind, int amount, Direction side, boolean simulate) {
+        boolean accepted = side != null && receivesOn(side) && kind.unwrapKey().isPresent();
+        if (!accepted) {
+            return 0;
+        }
+        if (simulate) {
+            return amount == SINGLE_UNIT && !isFull() ? SINGLE_UNIT : 0;
+        }
+        return addUnit(kind, amount);
+    }
+
+    @Override
+    public int roomFor(Holder<IAspect> kind, Direction side) {
+        return side != null && receivesOn(side) ? Math.max(0, MAX_AMOUNT - heldTotal()) : 0;
+    }
+
+    @Override
+    public boolean receivesOn(Direction side) {
+        return side != null && sides.isOpen(side);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag output) {
+        HolderLookup.Provider registries = PortUtil.registries();
+        super.saveAdditional(output);
+        TTNbt.store(output, CONTENTS_KEY, AspectList.CODEC, registries, contents);
+        TTNbt.store(output, CHOKED_KEY, Codec.INT.listOf(), registries, sides.chokeOrdinals());
+        TTNbt.store(output, OPEN_KEY, Codec.BOOL.listOf(), registries, sides.openList());
+        output.putInt(FACING_KEY, facing.ordinal());
+    }
+
+    @Override
+    public void load(CompoundTag input) {
+        HolderLookup.Provider registries = PortUtil.registries();
+        super.load(input);
+        List<Integer> chokes =
+                TTNbt.read(input, CHOKED_KEY, Codec.INT.listOf(), registries).orElse(List.of());
+        List<Boolean> opens =
+                TTNbt.read(input, OPEN_KEY, Codec.BOOL.listOf(), registries).orElse(List.of());
+        contents = TTNbt.read(input, CONTENTS_KEY, AspectList.CODEC, registries).orElse(AspectList.EMPTY);
+        sides.restore(chokes, opens);
+        facing = BlockEssentiaTransport.directionOrNorth(
+                (input.contains(FACING_KEY) ? input.getInt(FACING_KEY) : Direction.NORTH.ordinal()));
+    }
+}

@@ -1,0 +1,6 @@
+// 1.20.1	2026-11-27T21:06:01.9293126	Tags for minecraft:entity_type mod id thaumaturge
+c39c346d10e439734f1431d10776c7350f2b4027 data/minecraft/tags/entity_types/sensitive_to_smite.json
+81adbe802a1b3073a24a62e022f8e6126fe28a68 data/sable/tags/entity_types/retain_in_sub_level.json
+c7611ddad135aba0265e4a35f12f5617b6336f1f data/thaumaturge/tags/entity_types/eldritch.json
+4dd0b27e428b88cf0da8598bfaf7096a18c07c45 data/thaumaturge/tags/entity_types/tainted.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/thaumaturge/tags/entity_types/taint_conversion/immune.json

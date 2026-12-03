@@ -1,0 +1,163 @@
+{
+  "trades": [
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 1
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 1
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 1
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 1
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 1
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 1
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "minecraft:potion",
+        "tag": {
+          "potion_contents": {
+            "Potion": "minecraft:regeneration"
+          }
+        }
+      },
+      "tier": 2
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "minecraft:potion",
+        "tag": {
+          "potion_contents": {
+            "Potion": "minecraft:healing"
+          }
+        }
+      },
+      "tier": 2
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 2
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "minecraft:experience_bottle"
+      },
+      "tier": 3
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "minecraft:experience_bottle"
+      },
+      "tier": 3
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:essentia_crystal"
+      },
+      "tier": 3
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "minecraft:golden_apple"
+      },
+      "tier": 3
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:cloth_boots",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "tier": 4
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:cloth_chest",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "tier": 4
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:cloth_legs",
+        "tag": {
+          "Damage": 0
+        }
+      },
+      "tier": 4
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "minecraft:enchanted_golden_apple"
+      },
+      "tier": 5
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:pech_wand"
+      },
+      "tier": 5
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "thaumaturge:curio_knowledge"
+      },
+      "tier": 5
+    },
+    {
+      "result": {
+        "Count": 1,
+        "id": "minecraft:totem_of_undying"
+      },
+      "tier": 5
+    }
+  ]
+}

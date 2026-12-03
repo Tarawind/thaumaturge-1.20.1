@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "B": {
+      "item": "thaumaturge:girdle_mundane"
+    },
+    "G": {
+      "tag": "forge:ingots/gold"
+    },
+    "L": {
+      "tag": "forge:leather"
+    }
+  },
+  "pattern": [
+    "LGL",
+    "LBL",
+    "LLL"
+  ],
+  "research": {
+    "entry": "thaumaturge:focus_pouch"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:focus_pouch"
+  },
+  "vis": 25
+}

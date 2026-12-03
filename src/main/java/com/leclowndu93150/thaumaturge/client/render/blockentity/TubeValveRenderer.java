@@ -1,0 +1,88 @@
+package com.leclowndu93150.thaumaturge.client.render.blockentity;
+
+import net.minecraft.util.Mth;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.content.essentia.tube.BlockEntityTubeValve;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.client.RenderTypeHelper;
+import net.minecraftforge.client.model.data.ModelData;
+
+public final class TubeValveRenderer implements BlockEntityRenderer<BlockEntityTubeValve> {
+    private static final float FULL_TURN = 360.0F;
+    private static final float SINK_TRAVEL = 0.11F;
+
+    public static final ModelResourceLocation MODEL_ID =
+            new ModelResourceLocation(TTIds.rl("block/tube_valve_head"), "");
+
+    private final RandomSource random = RandomSource.create();
+
+    public TubeValveRenderer(BlockEntityRendererProvider.Context context) {}
+
+    @Override
+    public void render(
+            BlockEntityTubeValve valve,
+            float partialTick,
+            PoseStack poseStack,
+            MultiBufferSource buffers,
+            int light,
+            int overlay) {
+        poseStack.pushPose();
+        poseStack.translate(0.5F, 0.5F, 0.5F);
+        orientTo(valve.flowSide(), poseStack);
+        float rotation = valve.rotation(partialTick);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-rotation * 1.5F));
+        poseStack.translate(0.0F, sinkOffset(rotation), 0.0F);
+        poseStack.translate(-0.5F, -0.5F, -0.5F);
+        renderModel(valve.getBlockState(), poseStack, buffers, light, overlay);
+        poseStack.popPose();
+    }
+
+    static float sinkOffset(float rotation) {
+        float closed = Mth.clamp(rotation / FULL_TURN, 0.0F, 1.0F);
+        return -closed * SINK_TRAVEL;
+    }
+
+    private static void orientTo(Direction direction, PoseStack poseStack) {
+        switch (direction) {
+            case DOWN -> poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+            case NORTH -> poseStack.mulPose(Axis.XN.rotationDegrees(90.0F));
+            case SOUTH -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+            case WEST -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            case EAST -> poseStack.mulPose(Axis.ZN.rotationDegrees(90.0F));
+            case UP -> {}
+        }
+    }
+
+    private void renderModel(BlockState state, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(MODEL_ID);
+        ModelBlockRenderer modelRenderer =
+                Minecraft.getInstance().getBlockRenderer().getModelRenderer();
+        for (RenderType renderType : model.getRenderTypes(state, random, ModelData.EMPTY)) {
+            modelRenderer.renderModel(
+                    poseStack.last(),
+                    buffers.getBuffer(RenderTypeHelper.getEntityRenderType(renderType, false)),
+                    state,
+                    model,
+                    1.0F,
+                    1.0F,
+                    1.0F,
+                    light,
+                    overlay,
+                    ModelData.EMPTY,
+                    renderType);
+        }
+    }
+}

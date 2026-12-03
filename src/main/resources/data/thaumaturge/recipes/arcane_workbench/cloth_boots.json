@@ -1,0 +1,24 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "I": {
+      "item": "thaumaturge:fabric"
+    }
+  },
+  "pattern": [
+    "I I",
+    "I I"
+  ],
+  "research": {
+    "entry": "thaumaturge:unlock_infusion"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:cloth_boots",
+    "tag": {
+      "Damage": 0
+    }
+  },
+  "vis": 100
+}

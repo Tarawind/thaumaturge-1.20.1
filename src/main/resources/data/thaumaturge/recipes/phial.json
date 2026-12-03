@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:clay_ball"
+    },
+    "P": {
+      "tag": "forge:glass"
+    }
+  },
+  "pattern": [
+    " C ",
+    "P P",
+    " P "
+  ],
+  "result": {
+    "count": 8,
+    "item": "thaumaturge:phial"
+  },
+  "show_notification": true
+}

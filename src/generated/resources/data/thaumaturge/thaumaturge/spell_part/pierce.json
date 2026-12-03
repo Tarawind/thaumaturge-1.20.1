@@ -1,0 +1,29 @@
+{
+  "aspect": "thaumaturge:aversio",
+  "behavior": {
+    "type": "thaumaturge:stat",
+    "changes": [
+      {
+        "level": "level",
+        "operation": "add",
+        "per_level": 1.0,
+        "stat": "thaumaturge:pierce"
+      }
+    ]
+  },
+  "color": 5929108,
+  "complexity": 2,
+  "icon": "thaumaturge:textures/foci/pierce.png",
+  "research": {
+    "entry": "thaumaturge:focus_trajectory"
+  },
+  "settings": [
+    {
+      "complexity": 2.0,
+      "default": 1,
+      "key": "level",
+      "max": 3,
+      "min": 1
+    }
+  ]
+}

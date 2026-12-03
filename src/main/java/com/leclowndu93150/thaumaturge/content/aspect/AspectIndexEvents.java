@@ -1,0 +1,88 @@
+package com.leclowndu93150.thaumaturge.content.aspect;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.network.ClientboundAspectIndexPayload;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import com.leclowndu93150.thaumaturge.port.event.ServerTickEvent;
+import com.leclowndu93150.thaumaturge.port.PacketDistributor;
+import com.leclowndu93150.thaumaturge.port.datamap.DataMapsUpdatedEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID)
+public final class AspectIndexEvents {
+    private static volatile boolean datamapsReady = false;
+    private static volatile boolean buildRequested = false;
+    private static volatile MinecraftServer runningServer = null;
+
+    private AspectIndexEvents() {}
+
+    @SubscribeEvent
+    public static void onDataMapsUpdated(DataMapsUpdatedEvent event) {
+        if (event.getRegistryKey() != Registries.ITEM) {
+            return;
+        }
+        if (event.getCause() != DataMapsUpdatedEvent.UpdateCause.SERVER_RELOAD) {
+            return;
+        }
+        datamapsReady = true;
+        buildRequested = true;
+    }
+
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        runningServer = event.getServer();
+        // The reload's registry access predates the datapack registries (biomes, trim materials, aspects), so the data
+        // maps resolve their deferred keys and tags against this one, which holds the finished set.
+        com.leclowndu93150.thaumaturge.port.datamap.DataMapRegistries.set(event.getServer().registryAccess());
+        buildRequested = true;
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Pre event) {
+        MinecraftServer server = runningServer;
+        if (!buildRequested || !datamapsReady || server != event.getServer()) {
+            return;
+        }
+        buildRequested = false;
+        buildAndBroadcast(server);
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        datamapsReady = false;
+        buildRequested = false;
+        runningServer = null;
+        AspectIndexHolder.set(AspectIndex.EMPTY);
+    }
+
+    /**
+     * Answers the client's own request (see {@code ServerboundAspectIndexRequestPayload}). Never send this from a
+     * login event: the client is still in the LOGIN phase there and Forge aborts the connection.
+     */
+    public static void sendTo(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new ClientboundAspectIndexPayload(AspectIndexHolder.getConcrete()));
+    }
+
+    private static void buildAndBroadcast(MinecraftServer server) {
+        AspectIndexFingerprint fingerprint = AspectIndexFingerprint.compute(server);
+        AspectIndex index =
+                AspectIndexFile.load(server.registryAccess(), fingerprint).orElse(null);
+        if (index == null) {
+            int itemCount = BuiltInRegistries.ITEM.size();
+            int recipeCount = server.getRecipeManager().getRecipes().size();
+            index = AspectIndexBuilder.build(server.getRecipeManager(), server.registryAccess());
+            AspectIndexFile.write(index, server.registryAccess(), fingerprint, itemCount, recipeCount);
+        }
+        AspectIndexHolder.set(index);
+        if (!server.getPlayerList().getPlayers().isEmpty()) {
+            PacketDistributor.sendToAllPlayers(new ClientboundAspectIndexPayload(index));
+        }
+    }
+}

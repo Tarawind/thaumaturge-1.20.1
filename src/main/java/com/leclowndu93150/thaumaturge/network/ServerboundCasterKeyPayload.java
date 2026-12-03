@@ -1,0 +1,47 @@
+package com.leclowndu93150.thaumaturge.network;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.api.casters.FocusCaster;
+import com.leclowndu93150.thaumaturge.content.casters.CasterManager;
+import com.leclowndu93150.thaumaturge.content.equipment.ElementalShovelItem;
+import com.leclowndu93150.thaumaturge.port.RegistryFriendlyByteBuf;
+import com.leclowndu93150.thaumaturge.port.ByteBufCodecs;
+import com.leclowndu93150.thaumaturge.port.StreamCodec;
+import com.leclowndu93150.thaumaturge.port.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import com.leclowndu93150.thaumaturge.port.IPayloadContext;
+
+public record ServerboundCasterKeyPayload(int mod) implements CustomPacketPayload {
+    public static final Type<ServerboundCasterKeyPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(TTIds.MODID, "caster_key"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundCasterKeyPayload> STREAM_CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.VAR_INT, ServerboundCasterKeyPayload::mod, ServerboundCasterKeyPayload::new);
+
+    public static void handle(ServerboundCasterKeyPayload payload, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            Player player = ctx.player();
+            ItemStack main = player.getMainHandItem();
+            if (main.getItem() instanceof ElementalShovelItem) {
+                ElementalShovelItem.cycleOrientation(main);
+                return;
+            }
+            if (main.getItem() instanceof FocusCaster) {
+                CasterManager.toggleMisc(main, player.level(), player, payload.mod());
+                return;
+            }
+            ItemStack off = player.getOffhandItem();
+            if (off.getItem() instanceof FocusCaster) {
+                CasterManager.toggleMisc(off, player.level(), player, payload.mod());
+            }
+        });
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

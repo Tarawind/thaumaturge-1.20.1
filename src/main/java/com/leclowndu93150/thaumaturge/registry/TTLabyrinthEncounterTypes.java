@@ -1,0 +1,34 @@
+package com.leclowndu93150.thaumaturge.registry;
+
+import net.minecraftforge.registries.RegistryBuilder;
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.api.labyrinth.LabyrinthEncounterType;
+import com.leclowndu93150.thaumaturge.content.eldritch.encounter.SingleBossEncounter;
+import com.leclowndu93150.thaumaturge.content.eldritch.encounter.SwarmEncounter;
+import net.minecraft.core.Registry;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
+
+public final class TTLabyrinthEncounterTypes {
+    public static final DeferredRegister<LabyrinthEncounterType<?>> TYPES =
+            DeferredRegister.create(LabyrinthEncounterType.REGISTRY_KEY, TTIds.MODID);
+    static {
+        TYPES.makeRegistry(RegistryBuilder::new);
+    }
+
+    public static final RegistryObject<LabyrinthEncounterType<SingleBossEncounter>>
+            SINGLE_BOSS = TYPES.register("single_boss", () -> new LabyrinthEncounterType<>(SingleBossEncounter.CODEC));
+    public static final RegistryObject<LabyrinthEncounterType<SwarmEncounter>> SWARM =
+            TYPES.register("swarm", () -> new LabyrinthEncounterType<>(SwarmEncounter.CODEC));
+
+    private TTLabyrinthEncounterTypes() {}
+
+    public static Registry<LabyrinthEncounterType<?>> registry() {
+        return com.leclowndu93150.thaumaturge.port.PortRegistryAccess.registry(LabyrinthEncounterType.REGISTRY_KEY);
+    }
+
+    public static void register(IEventBus modBus) {
+        TYPES.register(modBus);
+    }
+}

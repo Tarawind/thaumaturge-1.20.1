@@ -1,0 +1,9 @@
+// 1.20.1	2026-11-27T21:06:01.9303136	Tags for minecraft:damage_type mod id thaumaturge
+792c60a22422b6331ff61f144dfc90eac98c7e44 data/minecraft/tags/damage_type/bypasses_armor.json
+b38ec9d776b29b68e23abfd95c890953e94b5cd0 data/minecraft/tags/damage_type/bypasses_shield.json
+6fd8480c076f06d847d6fd048720010d7147c19b data/minecraft/tags/damage_type/is_fire.json
+6fd8480c076f06d847d6fd048720010d7147c19b data/minecraft/tags/damage_type/is_projectile.json
+b38ec9d776b29b68e23abfd95c890953e94b5cd0 data/minecraft/tags/damage_type/witch_resistant_to.json
+b38ec9d776b29b68e23abfd95c890953e94b5cd0 data/minecraft/tags/damage_type/wither_immune_to.json
+85d69358b81b1ce5b88751607b4900b5ff1ce812 data/thaumaturge/tags/damage_type/is_magic.json
+10324698ef50d9ab1c367abd0d46152a26bf5ed5 data/thaumaturge/tags/damage_type/warded_by_shields.json

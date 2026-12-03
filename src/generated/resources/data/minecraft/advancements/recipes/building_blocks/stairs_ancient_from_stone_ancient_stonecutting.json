@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stone_ancient": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "thaumaturge:stone_ancient"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:stairs_ancient_from_stone_ancient_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_stone_ancient",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:stairs_ancient_from_stone_ancient_stonecutting"
+    ]
+  },
+  "sends_telemetry_event": false
+}

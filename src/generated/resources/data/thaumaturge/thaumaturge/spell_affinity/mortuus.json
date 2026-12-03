@@ -1,0 +1,63 @@
+{
+  "block": [
+    {
+      "type": "thaumaturge:sap"
+    }
+  ],
+  "complexity": 1,
+  "entity": [
+    {
+      "type": "thaumaturge:damage",
+      "base": 0.5,
+      "damage_type": "minecraft:indirect_magic",
+      "per_power": 0.5
+    },
+    {
+      "type": "thaumaturge:mob_effect",
+      "effect": "minecraft:poison",
+      "max_amplifier": 2,
+      "per_power": 0.5
+    },
+    {
+      "type": "thaumaturge:mob_effect",
+      "chance": 0.85,
+      "effect": "minecraft:slowness",
+      "max_amplifier": 2,
+      "per_power": 0.5
+    },
+    {
+      "type": "thaumaturge:mob_effect",
+      "chance": 0.7,
+      "effect": "minecraft:weakness",
+      "max_amplifier": 2,
+      "per_power": 0.5
+    },
+    {
+      "type": "thaumaturge:mob_effect",
+      "chance": 0.55,
+      "effect": "minecraft:mining_fatigue",
+      "max_amplifier": 2,
+      "per_power": 0.5
+    },
+    {
+      "type": "thaumaturge:mob_effect",
+      "chance": 0.4,
+      "effect": "minecraft:hunger",
+      "max_amplifier": 2,
+      "per_power": 0.5
+    },
+    {
+      "type": "thaumaturge:mob_effect",
+      "chance": 0.25,
+      "effect": "minecraft:unluck",
+      "max_amplifier": 2,
+      "per_power": 0.5
+    }
+  ],
+  "fx": "thaumaturge:curse",
+  "research": {
+    "entry": "thaumaturge:focus_curse"
+  },
+  "sound": "minecraft:entity.elder_guardian.curse",
+  "vis": 0.1
+}

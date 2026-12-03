@@ -1,0 +1,58 @@
+package com.leclowndu93150.thaumaturge.content.eldritch.block;
+
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+
+public class BlockEldritchInset extends DropExperienceBlock {
+    public static final Map<Direction, BooleanProperty> EXPOSED = PipeBlock.PROPERTY_BY_DIRECTION;
+
+    public BlockEldritchInset(IntProvider xpRange, Properties properties) {
+        // 1.20.1 takes the properties first and the experience range second.
+        super(properties, xpRange);
+        BlockState state = this.stateDefinition.any();
+        for (BooleanProperty property : EXPOSED.values()) {
+            state = state.setValue(property, false);
+        }
+        this.registerDefaultState(state);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        EXPOSED.values().forEach(builder::add);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = this.defaultBlockState();
+        for (Direction dir : Direction.values()) {
+            BlockPos neighbourPos = context.getClickedPos().relative(dir);
+            BlockState neighbour = context.getLevel().getBlockState(neighbourPos);
+            state = state.setValue(
+                    EXPOSED.get(dir), !neighbour.isFaceSturdy(context.getLevel(), neighbourPos, dir.getOpposite()));
+        }
+        return state;
+    }
+
+    @Override
+    public BlockState updateShape(
+            BlockState state,
+            Direction directionToNeighbour,
+            BlockState neighbourState,
+            LevelAccessor level,
+            BlockPos pos,
+            BlockPos neighbourPos) {
+        return state.setValue(
+                EXPOSED.get(directionToNeighbour),
+                !neighbourState.isFaceSturdy(level, neighbourPos, directionToNeighbour.getOpposite()));
+    }
+}

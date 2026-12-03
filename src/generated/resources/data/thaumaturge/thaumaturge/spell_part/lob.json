@@ -1,0 +1,17 @@
+{
+  "aspect": "thaumaturge:terra",
+  "behavior": {
+    "type": "thaumaturge:projectile",
+    "gravity": 0.05,
+    "speed": 0.75,
+    "speed_per_step": 0.0,
+    "splash": 2.0
+  },
+  "color": 12888458,
+  "complexity": 5,
+  "icon": "thaumaturge:textures/foci/lob.png",
+  "power": 0.9,
+  "research": {
+    "entry": "thaumaturge:focus_lob"
+  }
+}

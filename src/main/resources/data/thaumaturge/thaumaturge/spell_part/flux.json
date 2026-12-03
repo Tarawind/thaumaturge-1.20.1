@@ -1,0 +1,21 @@
+{
+  "aspect": "thaumaturge:vitium",
+  "behavior": {
+    "type": "thaumaturge:aspect_strike"
+  },
+  "complexity": 3,
+  "fx": "thaumaturge:flux",
+  "icon": "thaumaturge:textures/foci/flux.png",
+  "research": {
+    "entry": "thaumaturge:focus_flux"
+  },
+  "settings": [
+    {
+      "complexity": 3.0,
+      "default": 1,
+      "key": "power",
+      "max": 5,
+      "min": 1
+    }
+  ]
+}

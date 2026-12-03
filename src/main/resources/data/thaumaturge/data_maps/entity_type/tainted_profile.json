@@ -1,0 +1,39 @@
+{
+  "values": {
+    "minecraft:enderman": {
+      "natural_spawns": true,
+      "traits": [
+        "thaumaturge:taintacle_lure"
+      ]
+    },
+    "minecraft:phantom": {
+      "natural_spawns": true,
+      "traits": [
+        "thaumaturge:lifting_strike"
+      ]
+    },
+    "minecraft:pillager": {
+      "traits": [
+        "thaumaturge:taint_arrows"
+      ]
+    },
+    "minecraft:skeleton": {
+      "natural_spawns": true,
+      "traits": [
+        "thaumaturge:taint_arrows"
+      ]
+    },
+    "minecraft:witch": {
+      "natural_spawns": true,
+      "traits": [
+        "thaumaturge:taint_brewing"
+      ]
+    },
+    "minecraft:zombie": {
+      "natural_spawns": true,
+      "traits": [
+        "thaumaturge:warping_strike"
+      ]
+    }
+  }
+}

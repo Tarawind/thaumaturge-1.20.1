@@ -1,0 +1,20 @@
+package com.leclowndu93150.thaumaturge.client.model.connected;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.ModelEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class ConnectedModelRegistration {
+    private ConnectedModelRegistration() {}
+
+    @SubscribeEvent
+    public static void onRegisterGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        // Forge prefixes the active mod id itself, so only the path is passed here.
+        event.register(ConnectedSheetModel.TYPE.getPath(), new ConnectedModelLoader<>(ConnectedSheetModel.CODEC));
+        event.register(ConnectedCornersModel.TYPE.getPath(), new ConnectedModelLoader<>(ConnectedCornersModel.CODEC));
+        event.register(ConnectedStairsModel.TYPE.getPath(), new ConnectedModelLoader<>(ConnectedStairsModel.CODEC));
+    }
+}

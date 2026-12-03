@@ -1,0 +1,43 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "1": {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    "2": {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    "3": {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    "4": {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    "5": {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    "6": {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    "I": {
+      "tag": "forge:ingots/gold"
+    },
+    "S": {
+      "item": "thaumaturge:salis_mundus"
+    }
+  },
+  "pattern": [
+    "123",
+    "ISI",
+    "456"
+  ],
+  "research": {
+    "entry": "thaumaturge:unlock_artifice"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:primal_charm"
+  },
+  "vis": 150
+}

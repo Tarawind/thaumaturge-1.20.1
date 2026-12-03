@@ -1,0 +1,42 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 60,
+      "aspect": "thaumaturge:victus"
+    },
+    {
+      "amount": 30,
+      "aspect": "thaumaturge:ordo"
+    },
+    {
+      "amount": 60,
+      "aspect": "thaumaturge:herba"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:amulet_fancy"
+  },
+  "components": [
+    {
+      "tag": "forge:nuggets/quicksilver"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:milk_bucket"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "thaumaturge:verdant_charms"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:verdant_charm"
+  }
+}

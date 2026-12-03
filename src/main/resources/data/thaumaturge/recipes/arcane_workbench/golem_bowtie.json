@@ -1,0 +1,31 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer"
+    },
+    {
+      "aspect": "thaumaturge:ordo"
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:black_wool"
+    },
+    "S": {
+      "tag": "forge:string"
+    }
+  },
+  "pattern": [
+    "CSC",
+    "C C"
+  ],
+  "research": {
+    "entry": "thaumaturge:golem_accessories"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:golem_bowtie"
+  },
+  "vis": 8
+}

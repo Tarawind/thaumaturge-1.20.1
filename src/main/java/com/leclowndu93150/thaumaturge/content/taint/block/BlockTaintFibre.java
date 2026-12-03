@@ -1,0 +1,281 @@
+package com.leclowndu93150.thaumaturge.content.taint.block;
+
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.api.taint.ITaintBlock;
+import com.leclowndu93150.thaumaturge.config.ThaumaturgeCommonConfig;
+import com.leclowndu93150.thaumaturge.content.taint.TaintHelper;
+import com.leclowndu93150.thaumaturge.content.taint.ecology.TaintBiomeManager;
+import com.leclowndu93150.thaumaturge.content.taint.ecology.TaintBlooms;
+import com.leclowndu93150.thaumaturge.content.taint.ecology.TaintEcology;
+import com.leclowndu93150.thaumaturge.content.taint.effect.FluxTaintExposure;
+import com.leclowndu93150.thaumaturge.content.taint.spread.TaintOrigins;
+import com.leclowndu93150.thaumaturge.registry.TTBlocks;
+import com.mojang.serialization.MapCodec;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public final class BlockTaintFibre extends Block implements ITaintBlock {
+    public static final BooleanProperty NORTH = BooleanProperty.create("north");
+    public static final BooleanProperty EAST = BooleanProperty.create("east");
+    public static final BooleanProperty SOUTH = BooleanProperty.create("south");
+    public static final BooleanProperty WEST = BooleanProperty.create("west");
+    public static final BooleanProperty UP = BooleanProperty.create("up");
+    public static final BooleanProperty DOWN = BooleanProperty.create("down");
+    public static final BooleanProperty GROWTH1 = BooleanProperty.create("growth1");
+    public static final BooleanProperty GROWTH2 = BooleanProperty.create("growth2");
+    public static final BooleanProperty GROWTH3 = BooleanProperty.create("growth3");
+    public static final BooleanProperty GROWTH4 = BooleanProperty.create("growth4");
+
+    private static final Map<Direction, BooleanProperty> FACE_BY_DIRECTION = createFaceMap();
+
+    private static final VoxelShape SHAPE_UP = Shapes.box(0.0, 0.95, 0.0, 1.0, 1.0, 1.0);
+    private static final VoxelShape SHAPE_DOWN = Shapes.box(0.0, 0.0, 0.0, 1.0, 0.05, 1.0);
+    private static final VoxelShape SHAPE_EAST = Shapes.box(0.95, 0.0, 0.0, 1.0, 1.0, 1.0);
+    private static final VoxelShape SHAPE_WEST = Shapes.box(0.0, 0.0, 0.0, 0.05, 1.0, 1.0);
+    private static final VoxelShape SHAPE_SOUTH = Shapes.box(0.0, 0.0, 0.95, 1.0, 1.0, 1.0);
+    private static final VoxelShape SHAPE_NORTH = Shapes.box(0.0, 0.0, 0.0, 1.0, 1.0, 0.05);
+
+    private static final VoxelShape SHAPE_GROWTH1 = Shapes.box(0.1, 0.0, 0.1, 0.9, 0.4, 0.9);
+    private static final VoxelShape SHAPE_GROWTH2 = Shapes.box(0.2, 0.0, 0.2, 0.8, 1.0, 0.8);
+    private static final VoxelShape SHAPE_GROWTH3 = Shapes.or(
+            Block.box(4.0, 1.0, 5.0, 12.0, 4.0, 11.0),
+            Block.box(5.0, 0.0, 5.0, 11.0, 1.0, 11.0),
+            Block.box(5.0, 1.0, 4.0, 11.0, 4.0, 5.0),
+            Block.box(5.0, 1.0, 11.0, 11.0, 4.0, 12.0),
+            Block.box(5.0, 4.0, 5.0, 11.0, 5.0, 11.0),
+            Block.box(6.0, 5.0, 7.0, 8.0, 6.0, 9.0));
+    private static final VoxelShape SHAPE_GROWTH4 = Shapes.box(0.1, 0.3, 0.1, 0.9, 1.0, 0.9);
+
+    private static final int GROWTH_RNG_RANGE = 50;
+    private static final int GROWTH1_THRESHOLD = 4;
+    private static final int GROWTH2_THRESHOLD_LO = 4;
+    private static final int GROWTH2_THRESHOLD_HI = 5;
+    private static final int GROWTH3_VALUE = 6;
+    private static final int GROWTH4_THRESHOLD = 47;
+
+    private static final int CONTACT_ONE_IN = 750;
+    private static final float STALK_PRESSURE = 0.02F;
+    private static final int GROWTH3_POLLUTION_BASE = 3;
+    private static final int GROWTH3_POLLUTION_RANGE = 3;
+    private final Map<BlockState, VoxelShape> shapes;
+
+    public BlockTaintFibre(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.defaultBlockState()
+                .setValue(NORTH, false)
+                .setValue(EAST, false)
+                .setValue(SOUTH, false)
+                .setValue(WEST, false)
+                .setValue(UP, false)
+                .setValue(DOWN, false)
+                .setValue(GROWTH1, false)
+                .setValue(GROWTH2, false)
+                .setValue(GROWTH3, false)
+                .setValue(GROWTH4, false));
+        Map<BlockState, VoxelShape> stateShapes = new HashMap<>();
+        for (BlockState state : stateDefinition.getPossibleStates()) {
+            stateShapes.put(state, outline(state));
+        }
+        this.shapes = Map.copyOf(stateShapes);
+    }
+
+    private static Map<Direction, BooleanProperty> createFaceMap() {
+        Map<Direction, BooleanProperty> map = new EnumMap<>(Direction.class);
+        map.put(Direction.NORTH, NORTH);
+        map.put(Direction.EAST, EAST);
+        map.put(Direction.SOUTH, SOUTH);
+        map.put(Direction.WEST, WEST);
+        map.put(Direction.UP, UP);
+        map.put(Direction.DOWN, DOWN);
+        return map;
+    }
+
+    public static BooleanProperty propertyFor(Direction direction) {
+        return FACE_BY_DIRECTION.get(direction);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, GROWTH1, GROWTH2, GROWTH3, GROWTH4);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shapes.get(state);
+    }
+
+    private static VoxelShape outline(BlockState state) {
+        VoxelShape shape = Shapes.empty();
+        if (state.getValue(UP)) shape = Shapes.or(shape, SHAPE_UP);
+        if (state.getValue(DOWN)) shape = Shapes.or(shape, SHAPE_DOWN);
+        if (state.getValue(NORTH)) shape = Shapes.or(shape, SHAPE_NORTH);
+        if (state.getValue(EAST)) shape = Shapes.or(shape, SHAPE_EAST);
+        if (state.getValue(SOUTH)) shape = Shapes.or(shape, SHAPE_SOUTH);
+        if (state.getValue(WEST)) shape = Shapes.or(shape, SHAPE_WEST);
+        if (state.getValue(GROWTH1)) shape = Shapes.or(shape, SHAPE_GROWTH1);
+        if (state.getValue(GROWTH2)) shape = Shapes.or(shape, SHAPE_GROWTH2);
+        if (state.getValue(GROWTH3)) shape = Shapes.or(shape, SHAPE_GROWTH3);
+        if (state.getValue(GROWTH4)) shape = Shapes.or(shape, SHAPE_GROWTH4);
+        return shape;
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return computeState(this.defaultBlockState(), context.getLevel(), context.getClickedPos());
+    }
+
+    @Override
+    public BlockState updateShape(
+            BlockState state,
+            Direction direction,
+            BlockState neighborState,
+            LevelAccessor level,
+            BlockPos pos,
+            BlockPos neighborPos) {
+        return hasSolidAttachment(level, pos) ? computeState(state, level, pos) : Blocks.AIR.defaultBlockState();
+    }
+
+    public static BlockState stateForWorld(LevelReader level, BlockPos pos) {
+        return computeState(TTBlocks.TAINT_FIBRE.get().defaultBlockState(), level, pos);
+    }
+
+    public static boolean hasSolidAttachment(LevelReader level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (canAttachTo(level, pos.relative(direction), direction.getOpposite())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static BlockState computeState(BlockState state, LevelReader level, BlockPos pos) {
+        boolean north = canAttachTo(level, pos.north(), Direction.SOUTH);
+        boolean east = canAttachTo(level, pos.east(), Direction.WEST);
+        boolean south = canAttachTo(level, pos.south(), Direction.NORTH);
+        boolean west = canAttachTo(level, pos.west(), Direction.EAST);
+        boolean up = canAttachTo(level, pos.above(), Direction.DOWN);
+        boolean down = canAttachTo(level, pos.below(), Direction.UP);
+        int q = RandomSource.create(Mth.getSeed(pos)).nextInt(GROWTH_RNG_RANGE);
+        boolean growth1 = down && q < GROWTH1_THRESHOLD;
+        boolean growth2 = down && (q == GROWTH2_THRESHOLD_LO || q == GROWTH2_THRESHOLD_HI);
+        boolean growth3 = down && q == GROWTH3_VALUE;
+        boolean growth4 = up && q > GROWTH4_THRESHOLD;
+        return state.setValue(NORTH, north)
+                .setValue(EAST, east)
+                .setValue(SOUTH, south)
+                .setValue(WEST, west)
+                .setValue(UP, up)
+                .setValue(DOWN, down)
+                .setValue(GROWTH1, growth1)
+                .setValue(GROWTH2, growth2)
+                .setValue(GROWTH3, growth3)
+                .setValue(GROWTH4, growth4);
+    }
+
+    private static boolean canAttachTo(LevelReader level, BlockPos pos, Direction facing) {
+        BlockState neighborState = level.getBlockState(pos);
+        return neighborState.isFaceSturdy(level, pos, facing);
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (canAttachTo(level, pos.relative(direction), direction.getOpposite())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        boolean hasGrowth = state.getValue(GROWTH1)
+                || state.getValue(GROWTH2)
+                || state.getValue(GROWTH3)
+                || state.getValue(GROWTH4);
+        if (!hasGrowth && isOnlyAdjacentToTaint(level, pos) || !TaintOrigins.isSustained(level, pos)) {
+            decay(level, pos, state);
+            TaintBiomeManager.restoreIfCleared(level, pos);
+            return;
+        }
+        if (!ThaumaturgeCommonConfig.WUSS_MODE.get()
+                && state.getValue(GROWTH3)
+                && !TaintBlooms.isProtected(level, pos)
+                && TaintEcology.isTainted(level, pos)) {
+            BlockState stalk = TTBlocks.TAINT_SPORE_STALK.get().defaultBlockState();
+            if (stalk.canSurvive(level, pos)) {
+                level.setBlock(pos, stalk, Block.UPDATE_ALL);
+                TaintEcology.addPressure(level, pos, STALK_PRESSURE);
+                return;
+            }
+        }
+        TaintHelper.attemptFibreGrowth(level, pos, false);
+    }
+
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel serverLevel && state.getValue(GROWTH3)) {
+            AuraHelper.polluteAura(
+                    serverLevel,
+                    pos,
+                    GROWTH3_POLLUTION_BASE + serverLevel.getRandom().nextInt(GROWTH3_POLLUTION_RANGE),
+                    true);
+        }
+        super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public void decay(Level level, BlockPos pos, BlockState state) {
+        level.removeBlock(pos, false);
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (pos.equals(entity.blockPosition())) {
+            FluxTaintExposure.onStep(level, entity, CONTACT_ONE_IN);
+        }
+    }
+
+    public static boolean isOnlyAdjacentToTaint(LevelAccessor level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockState neighbor = level.getBlockState(pos.relative(direction));
+            if (neighbor.isAir()) continue;
+            if (neighbor.getBlock() instanceof ITaintBlock) continue;
+            if (!neighbor.isFaceSturdy(level, pos.relative(direction), direction.getOpposite())) continue;
+            return false;
+        }
+        return true;
+    }
+}

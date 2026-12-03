@@ -1,0 +1,238 @@
+package com.leclowndu93150.thaumaturge.content.infusion;
+
+import com.leclowndu93150.thaumaturge.port.PortCodecs;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.leclowndu93150.thaumaturge.api.recipe.ResearchGate;
+import com.leclowndu93150.thaumaturge.content.recipe.SimpleRecipeSerializer;
+import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
+import com.leclowndu93150.thaumaturge.registry.TTItemTags;
+import com.leclowndu93150.thaumaturge.registry.TTRecipeTypes;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import com.leclowndu93150.thaumaturge.port.RegistryFriendlyByteBuf;
+import com.leclowndu93150.thaumaturge.port.ByteBufCodecs;
+import com.leclowndu93150.thaumaturge.port.StreamCodec;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+
+public final class InfusionRunicAugmentRecipe implements InfusionJobRecipe {
+    public static final int BASE_INSTABILITY = 5;
+    private static final int MAX_CHARGE = 120;
+
+    public static final MapCodec<InfusionRunicAugmentRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                    PortCodecs.sizedList(PortCodecs.INGREDIENT, 1, 64).fieldOf("components").forGetter(r -> r.baseComponents),
+                    PortCodecs.INGREDIENT.fieldOf("per_level").forGetter(r -> r.perLevel),
+                    AspectList.NON_EMPTY_CODEC.fieldOf("aspects").forGetter(r -> r.baseAspects),
+                    PortCodecs.INGREDIENT.fieldOf("display_catalyst").forGetter(r -> r.displayCatalyst),
+                    ResearchGate.CODEC.optionalFieldOf("research").forGetter(r -> r.research))
+            .apply(i, InfusionRunicAugmentRecipe::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, InfusionRunicAugmentRecipe> STREAM_CODEC =
+            StreamCodec.composite(
+                    PortCodecs.INGREDIENT_STREAM.apply(ByteBufCodecs.list()),
+                    r -> r.baseComponents,
+                    PortCodecs.INGREDIENT_STREAM,
+                    r -> r.perLevel,
+                    AspectList.STREAM_CODEC,
+                    r -> r.baseAspects,
+                    PortCodecs.INGREDIENT_STREAM,
+                    r -> r.displayCatalyst,
+                    ByteBufCodecs.optional(ResearchGate.STREAM_CODEC),
+                    r -> r.research,
+                    InfusionRunicAugmentRecipe::new);
+
+    public static final RecipeSerializer<InfusionRunicAugmentRecipe> SERIALIZER =
+            new SimpleRecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+    private final List<Ingredient> baseComponents;
+    private final Ingredient perLevel;
+    private final AspectList baseAspects;
+    private final Ingredient displayCatalyst;
+    private final Optional<ResearchGate> research;
+
+    public InfusionRunicAugmentRecipe(
+            List<Ingredient> baseComponents,
+            Ingredient perLevel,
+            AspectList baseAspects,
+            Ingredient displayCatalyst,
+            Optional<ResearchGate> research) {
+        this.baseComponents = List.copyOf(baseComponents);
+        this.perLevel = perLevel;
+        this.baseAspects = baseAspects;
+        this.displayCatalyst = displayCatalyst;
+        this.research = research;
+    }
+
+    public static int charge(ItemStack stack) {
+        return TTDataComponents.RUNIC_CHARGE.get().getOrDefault(stack, 0);
+    }
+
+    public static boolean isShieldable(ItemStack stack) {
+        if (stack.is(TTItemTags.RUNIC_SHIELDABLE)) {
+            return true;
+        }
+        return stack.getItem() instanceof ArmorItem armor
+                && armor.getEquipmentSlot().getType() == EquipmentSlot.Type.ARMOR;
+    }
+
+    public List<Ingredient> scaledComponents(ItemStack catalyst) {
+        List<Ingredient> out = new ArrayList<>(baseComponents);
+        for (int c = 0; c < charge(catalyst); c++) {
+            out.add(perLevel);
+        }
+        return out;
+    }
+
+    public List<ItemStack> matchScaled(ItemStack catalyst, List<ItemStack> available) {
+        List<Ingredient> needed = scaledComponents(catalyst);
+        if (available.size() != needed.size()) {
+            return null;
+        }
+        List<ItemStack> remaining = new ArrayList<>(available);
+        List<ItemStack> consumed = new ArrayList<>(needed.size());
+        for (Ingredient component : needed) {
+            ItemStack found = null;
+            for (ItemStack candidate : remaining) {
+                if (component.test(candidate)) {
+                    found = candidate;
+                    break;
+                }
+            }
+            if (found == null) {
+                return null;
+            }
+            remaining.remove(found);
+            consumed.add(found.copyWithCount(1));
+        }
+        return consumed;
+    }
+
+    public AspectList scaledAspects(ItemStack catalyst) {
+        double factor = (1.0 + Math.pow(2.0, charge(catalyst))) / 2.0;
+        AspectList out = AspectList.EMPTY;
+        for (AspectInstance instance : baseAspects.entries()) {
+            int amount = (int) (instance.amount() * factor);
+            if (amount > 0) {
+                out = out.add(instance.aspect(), amount);
+            }
+        }
+        return out;
+    }
+
+    public int scaledInstability(ItemStack catalyst) {
+        return BASE_INSTABILITY + charge(catalyst) / 2;
+    }
+
+    public ItemStack augmentedResult(ItemStack catalyst) {
+        ItemStack out = catalyst.copyWithCount(1);
+        TTDataComponents.RUNIC_CHARGE.get().set(out, Math.min(MAX_CHARGE, charge(catalyst) + 1));
+        return out;
+    }
+
+    @Override
+    public boolean matches(InfusionInput input, Level level) {
+        if (!isShieldable(input.catalyst())) {
+            return false;
+        }
+        return matchScaled(input.catalyst(), input.components()) != null;
+    }
+
+    @Override
+    public Ingredient catalyst() {
+        return displayCatalyst;
+    }
+
+    @Override
+    public List<Ingredient> components() {
+        return baseComponents;
+    }
+
+    @Override
+    public AspectList aspects() {
+        return baseAspects;
+    }
+
+    @Override
+    public int instability() {
+        return BASE_INSTABILITY;
+    }
+
+    @Override
+    public ItemStack resultItem() {
+        ItemStack base = Arrays.stream(displayCatalyst.getItems())
+                .findFirst()
+                .map(ItemStack::copy)
+                .orElse(ItemStack.EMPTY);
+        if (!base.isEmpty()) {
+            TTDataComponents.RUNIC_CHARGE.get().set(base, 1);
+        }
+        return base;
+    }
+
+    @Override
+    public Optional<ResearchGate> researchGate() {
+        return research;
+    }
+
+    @Override
+    public ItemStack assemble(InfusionInput input, RegistryAccess registries) {
+        return augmentedResult(input.catalyst());
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return true;
+    }
+
+    @Override
+    public ItemStack getResultItem(RegistryAccess registries) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public RecipeSerializer<InfusionRunicAugmentRecipe> getSerializer() {
+        return SERIALIZER;
+    }
+
+    @Override
+    public RecipeType<InfusionRunicAugmentRecipe> getType() {
+        return TTRecipeTypes.RUNIC_AUGMENT.get();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public List<ItemStack> jobComponents(InfusionInput input) {
+        return matchScaled(input.catalyst(), input.components());
+    }
+
+    @Override
+    public AspectList jobEssentia(InfusionInput input) {
+        return scaledAspects(input.catalyst());
+    }
+
+    @Override
+    public int jobInstability(InfusionInput input) {
+        return scaledInstability(input.catalyst());
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "aspect": "thaumaturge:bestia",
+  "behavior": {
+    "type": "thaumaturge:spellbat"
+  },
+  "color": 11122906,
+  "complexity": 8,
+  "icon": "thaumaturge:textures/foci/spellbat.png",
+  "power": 0.33,
+  "research": {
+    "entry": "thaumaturge:focus_spellbat"
+  },
+  "settings": [
+    {
+      "default": 0,
+      "key": "target",
+      "labels": [
+        "spell.thaumaturge.value.enemy",
+        "spell.thaumaturge.value.ally"
+      ],
+      "max": 1,
+      "min": 0
+    }
+  ]
+}

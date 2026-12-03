@@ -1,0 +1,23 @@
+{
+  "aspect": "thaumaturge:potentia",
+  "behavior": {
+    "type": "thaumaturge:chain"
+  },
+  "color": 13222632,
+  "complexity": 6,
+  "icon": "thaumaturge:textures/foci/chain.png",
+  "power": 0.8,
+  "research": {
+    "entry": "thaumaturge:focus_beam"
+  },
+  "settings": [
+    {
+      "complexity": 2.0,
+      "default": 2,
+      "key": "jumps",
+      "max": 4,
+      "min": 1
+    }
+  ],
+  "sound": "thaumaturge:zap"
+}

@@ -1,0 +1,8 @@
+{
+  "type": "thaumaturge:dust_trigger_tag",
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:arcane_workbench"
+  },
+  "target_tag": "thaumaturge:crafting_tables"
+}

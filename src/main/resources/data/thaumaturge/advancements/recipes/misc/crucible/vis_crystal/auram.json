@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "forge:nuggets/quartz"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "thaumaturge:crucible/vis_crystal/auram"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe"
+    ],
+    [
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "thaumaturge:crucible/vis_crystal/auram"
+    ]
+  },
+  "sends_telemetry_event": true
+}

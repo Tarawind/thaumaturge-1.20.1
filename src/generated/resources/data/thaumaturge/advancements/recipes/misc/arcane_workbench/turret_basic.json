@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "thaumaturge:mind_clockwork"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "thaumaturge:arcane_workbench/turret_basic"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe"
+    ],
+    [
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "thaumaturge:arcane_workbench/turret_basic"
+    ]
+  },
+  "sends_telemetry_event": true
+}

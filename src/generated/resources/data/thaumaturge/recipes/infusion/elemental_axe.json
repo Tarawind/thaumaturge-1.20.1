@@ -1,0 +1,45 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 60,
+      "aspect": "thaumaturge:aqua"
+    },
+    {
+      "amount": 30,
+      "aspect": "thaumaturge:herba"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:thaumium_axe"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "tag": "forge:nuggets/quartz"
+    },
+    {
+      "tag": "forge:planks/greatwood"
+    }
+  ],
+  "instability": 1,
+  "research": {
+    "entry": "thaumaturge:elemental_tools"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:elemental_axe",
+    "tag": {
+      "Damage": 0,
+      "infusion_enchantments": {
+        "burrowing": 1,
+        "collector": 1
+      }
+    }
+  }
+}

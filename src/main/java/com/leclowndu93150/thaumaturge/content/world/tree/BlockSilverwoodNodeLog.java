@@ -1,0 +1,86 @@
+package com.leclowndu93150.thaumaturge.content.world.tree;
+
+import net.minecraft.world.level.BlockGetter;
+import com.leclowndu93150.thaumaturge.content.aura.node.BlockEntityNode;
+import com.leclowndu93150.thaumaturge.content.aura.node.BlockNode;
+import com.leclowndu93150.thaumaturge.content.aura.node.NodeHostBlock;
+import com.leclowndu93150.thaumaturge.registry.TTBlockEntities;
+import com.leclowndu93150.thaumaturge.registry.TTBlocks;
+import com.leclowndu93150.thaumaturge.registry.TTItems;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.jspecify.annotations.Nullable;
+
+public final class BlockSilverwoodNodeLog extends RotatedPillarBlock implements EntityBlock, NodeHostBlock {
+    public BlockSilverwoodNodeLog(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BlockEntityNode(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
+        if (type != TTBlockEntities.NODE.get()) {
+            return null;
+        }
+        if (level.isClientSide()) {
+            return (tickLevel, pos, tickState, node) -> ((BlockEntityNode) node).clientTick(tickLevel, pos);
+        }
+        return (tickLevel, pos, tickState, node) -> ((BlockEntityNode) node).serverTick(tickLevel, pos);
+    }
+
+    @Override
+    public BlockState depletedState(BlockState state) {
+        return TTBlocks.LOG_SILVERWOOD.get().defaultBlockState().setValue(AXIS, state.getValue(AXIS));
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(
+            BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player) {
+        return new ItemStack(TTItems.LOG_SILVERWOOD.get());
+    }
+
+        @Override
+    public InteractionResult use(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        InteractionResult pearlResult = BlockNode.tryPrimordialPearl(stack, level, pos, player);
+        return pearlResult != null ? pearlResult : super.use(state, level, pos, player, hand, hit);
+    }
+
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockNode.burstNode(level, pos);
+        super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        BlockNode.unindexNode(state, level, pos, newState);
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+}

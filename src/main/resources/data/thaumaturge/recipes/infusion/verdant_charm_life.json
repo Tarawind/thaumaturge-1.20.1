@@ -1,0 +1,35 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 80,
+      "aspect": "thaumaturge:victus"
+    },
+    {
+      "amount": 80,
+      "aspect": "thaumaturge:humanus"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:verdant_charm"
+  },
+  "catalyst_patch": {},
+  "components": [
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:potion"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "thaumaturge:verdant_charms"
+  }
+}

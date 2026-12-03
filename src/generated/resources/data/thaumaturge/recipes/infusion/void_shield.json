@@ -1,0 +1,49 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 25,
+      "aspect": "thaumaturge:alienis"
+    },
+    {
+      "amount": 25,
+      "aspect": "thaumaturge:metallum"
+    },
+    {
+      "amount": 35,
+      "aspect": "thaumaturge:praemunio"
+    },
+    {
+      "amount": 25,
+      "aspect": "thaumaturge:vacuos"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:thaumium_shield"
+  },
+  "components": [
+    {
+      "tag": "forge:plates/void_metal"
+    },
+    {
+      "tag": "forge:planks/silverwood"
+    },
+    {
+      "tag": "forge:plates/void_metal"
+    },
+    {
+      "tag": "forge:plates/void_metal"
+    }
+  ],
+  "instability": 8,
+  "research": {
+    "entry": "thaumaturge:void_shield"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:void_shield",
+    "tag": {
+      "Damage": 0
+    }
+  }
+}

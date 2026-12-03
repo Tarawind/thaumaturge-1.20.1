@@ -1,0 +1,23 @@
+package com.leclowndu93150.thaumaturge.content.equipment;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
+
+public final class ElementalPickaxeItem extends PickaxeItem {
+    private static final int IGNITE_SECONDS = 2;
+
+    public ElementalPickaxeItem(Properties properties) {
+        // 1.20.1 wants the tool's damage and speed separately; these are vanilla's own pickaxe numbers.
+        super(TTMaterials.TOOL_ELEMENTAL, 1, -2.8F, properties);
+    }
+
+    @Override
+    public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        if (!player.level().isClientSide() && EquipmentCombat.canAffect(player, entity)) {
+            entity.setSecondsOnFire(IGNITE_SECONDS);
+        }
+        return super.onLeftClickEntity(stack, player, entity);
+    }
+}

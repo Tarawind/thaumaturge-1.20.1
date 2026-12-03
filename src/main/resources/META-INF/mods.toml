@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved (see LICENSE)"
+[[mods]]
+modId="thaumaturge"
+version="${mod_version}"
+displayName="Thaumaturge"
+logoFile="logo.png"
+authors="Leclowndu93150, Iglee42, Saereth, Reclipse, DeadSix, Azanor13"
+description='''Become a thaumaturge: fill your journal with the secrets of the aura, bend vis to your will, and discover what the Crimson Cult already knows about the eldritch.'''
+
+[[dependencies.thaumaturge]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.thaumaturge]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.thaumaturge]]
+    modId="curios"
+    mandatory=false
+    versionRange="[5.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[mixins]]
+config="thaumaturge.mixins.json"

@@ -1,0 +1,20 @@
+{
+  "aspect": "thaumaturge:sensus",
+  "behavior": {
+    "type": "thaumaturge:stat",
+    "changes": [
+      {
+        "base": 1.0,
+        "operation": "set",
+        "stat": "thaumaturge:homing"
+      }
+    ]
+  },
+  "color": 5929108,
+  "complexity": 4,
+  "icon": "thaumaturge:textures/foci/seeker.png",
+  "research": {
+    "entry": "thaumaturge:focus_projectile",
+    "stage": 2
+  }
+}

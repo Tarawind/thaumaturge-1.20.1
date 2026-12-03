@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "thaumaturge:stone_ancient_rock"
+  },
+  "result": "thaumaturge:stairs_ancient_rock"
+}

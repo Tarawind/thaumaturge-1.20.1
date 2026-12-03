@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:nuggets/brass"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "B B",
+    "SBS"
+  ],
+  "result": {
+    "count": 2,
+    "item": "thaumaturge:jar_brace"
+  },
+  "show_notification": true
+}

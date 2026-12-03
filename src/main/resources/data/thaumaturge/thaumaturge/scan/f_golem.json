@@ -1,0 +1,13 @@
+{
+  "blocks": "thaumaturge:arcane_bore",
+  "entities": [
+    "thaumaturge:golem",
+    "thaumaturge:turret_crossbow",
+    "thaumaturge:turret_crossbow_advanced",
+    "thaumaturge:arcane_bore",
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:shulker"
+  ],
+  "key": "thaumaturge:f_golem"
+}

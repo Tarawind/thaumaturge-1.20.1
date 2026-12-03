@@ -1,0 +1,35 @@
+{
+  "aspect": "thaumaturge:fabrico",
+  "behavior": {
+    "type": "thaumaturge:architect"
+  },
+  "color": 12768928,
+  "complexity": 4,
+  "icon": "thaumaturge:textures/foci/plan.png",
+  "max_per_spell": 1,
+  "research": {
+    "entry": "thaumaturge:focus_plan"
+  },
+  "settings": [
+    {
+      "default": 0,
+      "key": "method",
+      "labels": [
+        "spell.thaumaturge.value.full",
+        "spell.thaumaturge.value.surface"
+      ],
+      "max": 1,
+      "min": 0
+    },
+    {
+      "default": 0,
+      "key": "block_type",
+      "labels": [
+        "spell.thaumaturge.value.all",
+        "spell.thaumaturge.value.same"
+      ],
+      "max": 1,
+      "min": 0
+    }
+  ]
+}

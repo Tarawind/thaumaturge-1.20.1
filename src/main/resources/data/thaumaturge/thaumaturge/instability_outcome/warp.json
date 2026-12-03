@@ -1,0 +1,15 @@
+{
+  "effect": {
+    "type": "thaumaturge:warp",
+    "permanent": 1,
+    "permanent_chance": 0.25,
+    "temporary": {
+      "type": "minecraft:uniform",
+      "value": {
+        "max_inclusive": 5,
+        "min_inclusive": 2
+      }
+    }
+  },
+  "weight": 3
+}

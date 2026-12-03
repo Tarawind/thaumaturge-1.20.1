@@ -1,0 +1,25 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "P": {
+      "tag": "forge:glass_panes"
+    },
+    "R": {
+      "tag": "minecraft:wooden_slabs"
+    }
+  },
+  "pattern": [
+    "PRP",
+    "P P",
+    "PPP"
+  ],
+  "research": {
+    "entry": "thaumaturge:warded_jars"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:jar_normal"
+  },
+  "vis": 5
+}

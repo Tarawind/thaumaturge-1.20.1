@@ -1,0 +1,125 @@
+package com.leclowndu93150.thaumaturge.content.infernalfurnace;
+
+import com.leclowndu93150.thaumaturge.port.PortCodecs;
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import com.leclowndu93150.thaumaturge.port.datamap.AdvancedDataMapType;
+import com.leclowndu93150.thaumaturge.port.datamap.DataMapValueRemover;
+import com.leclowndu93150.thaumaturge.port.datamap.RegisterDataMapTypesEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID)
+public record InfernalBonus(HolderSet<Item> items, IntProvider count, float chance) {
+
+    private static final Codec<HolderSet<Item>> DIRECT_ITEMS_CODEC = Codec.either(
+                    BuiltInRegistries.ITEM.holderByNameCodec(),
+                    BuiltInRegistries.ITEM.holderByNameCodec().listOf())
+            .xmap(
+                    either -> either.map(HolderSet::direct, HolderSet::direct),
+                    holderSet -> holderSet.size() == 1
+                            ? Either.left(holderSet.get(0))
+                            : Either.right(holderSet.stream().toList()));
+
+    private static final Codec<HolderSet<Item>> ITEMS_CODEC = Codec.either(
+                    TagKey.hashedCodec(Registries.ITEM), DIRECT_ITEMS_CODEC)
+            .xmap(
+                    either -> either.map(BuiltInRegistries.ITEM::getOrCreateTag, holderSet -> holderSet),
+                    holderSet ->
+                            holderSet.unwrap().map(Either::left, holders -> Either.right(HolderSet.direct(holders))));
+
+    private static final Codec<InfernalBonus> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    ITEMS_CODEC.fieldOf("items").forGetter(InfernalBonus::items),
+                    IntProvider.codec(1, 64)
+                            .optionalFieldOf("count", ConstantInt.of(1))
+                            .forGetter(InfernalBonus::count),
+                    Codec.floatRange(0, 1).optionalFieldOf("chance", 1.0f).forGetter(InfernalBonus::chance))
+            .apply(instance, InfernalBonus::new));
+
+    public static final AdvancedDataMapType<Item, List<InfernalBonus>, Remover> DATA_MAP =
+            AdvancedDataMapType.<Item, List<InfernalBonus>, Remover>builder(
+                    ResourceLocation.fromNamespaceAndPath(TTIds.MODID, "infernal_bonus"),
+                    Registries.ITEM,
+                    PortCodecs.sizedList(CODEC, 1, 64))
+            .merger((registry, fKey, fv, sKey, sv) ->
+                    Stream.concat(fv.stream(), sv.stream()).toList())
+            .remover(Remover.CODEC)
+            .synced(PortCodecs.sizedList(CODEC, 1, 64), false)
+            .build();
+
+    @SubscribeEvent
+    public static void onRegister(RegisterDataMapTypesEvent event) {
+        event.register(DATA_MAP);
+    }
+
+    public static Builder builder(ItemLike item) {
+        return new Builder(HolderSet.direct(BuiltInRegistries.ITEM.wrapAsHolder(item.asItem())));
+    }
+
+    /** Keeps the tag as a tag reference: datagen has no contents for Forge's tags or this mod's own. */
+    public static Builder builder(TagKey<Item> tag) {
+        return new Builder(BuiltInRegistries.ITEM.getOrCreateTag(tag));
+    }
+
+    public static final class Builder {
+
+        private final HolderSet<Item> items;
+        private IntProvider count = ConstantInt.of(1);
+        private float chance = 1.0F;
+
+        private Builder(HolderSet<Item> items) {
+            this.items = items;
+        }
+
+        public Builder count(IntProvider count) {
+            this.count = count;
+            return this;
+        }
+
+        public Builder count(int count) {
+            this.count = ConstantInt.of(count);
+            return this;
+        }
+
+        public Builder chance(float chance) {
+            this.chance = chance;
+            return this;
+        }
+
+        public InfernalBonus build() {
+            return new InfernalBonus(items, count, chance);
+        }
+    }
+
+    public record Remover(Item key) implements DataMapValueRemover<Item, List<InfernalBonus>> {
+        public static final Codec<Remover> CODEC =
+                BuiltInRegistries.ITEM.byNameCodec().xmap(Remover::new, Remover::key);
+
+        public Optional<List<InfernalBonus>> remove(
+                List<InfernalBonus> value,
+                Registry<Item> registry,
+                Either<TagKey<Item>, ResourceKey<Item>> source) {
+            List<InfernalBonus> result = new ArrayList<>(value);
+            result.removeIf(bonus -> bonus.items().contains(BuiltInRegistries.ITEM.wrapAsHolder(key)));
+            return result.isEmpty() ? Optional.empty() : Optional.of(result);
+        }
+    }
+}

@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "chance": 0.0,
+                  "condition": "minecraft:random_chance_with_looting",
+                  "looting_multiplier": 0.11111111
+                }
+              ],
+              "name": "thaumaturge:loot_bag_rare"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "chance": 0.44444445,
+                  "condition": "minecraft:random_chance_with_looting",
+                  "looting_multiplier": 0.1
+                }
+              ],
+              "name": "thaumaturge:loot_bag_uncommon"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "thaumaturge:loot_bag_common"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "thaumaturge:gameplay/champion_bag"
+}

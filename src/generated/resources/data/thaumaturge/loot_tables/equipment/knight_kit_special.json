@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "thaumaturge:equipment/knight_kit_void"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturge:thaumium_sword",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "thaumaturge:equipment/knight_kit_thaumium",
+          "weight": 2
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "thaumaturge:equipment/knight_kit_special"
+}

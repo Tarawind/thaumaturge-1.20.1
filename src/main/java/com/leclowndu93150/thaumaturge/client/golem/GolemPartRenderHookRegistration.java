@@ -1,0 +1,22 @@
+package com.leclowndu93150.thaumaturge.client.golem;
+
+import com.leclowndu93150.thaumaturge.port.PortEvents;
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.api.client.golems.RegisterGolemPartRenderHooksEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class GolemPartRenderHookRegistration {
+    private GolemPartRenderHookRegistration() {}
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            RegisterGolemPartRenderHooksEvent registration = PortEvents.post(new RegisterGolemPartRenderHooksEvent());
+            GolemPartRenderHooks.install(registration.hooks());
+        });
+    }
+}

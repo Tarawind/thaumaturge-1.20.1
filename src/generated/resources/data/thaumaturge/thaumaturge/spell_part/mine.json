@@ -1,0 +1,24 @@
+{
+  "aspect": "thaumaturge:vinculum",
+  "behavior": {
+    "type": "thaumaturge:mine"
+  },
+  "color": 11060378,
+  "complexity": 4,
+  "icon": "thaumaturge:textures/foci/mine.png",
+  "research": {
+    "entry": "thaumaturge:focus_mine"
+  },
+  "settings": [
+    {
+      "default": 0,
+      "key": "target",
+      "labels": [
+        "spell.thaumaturge.value.enemy",
+        "spell.thaumaturge.value.ally"
+      ],
+      "max": 1,
+      "min": 0
+    }
+  ]
+}

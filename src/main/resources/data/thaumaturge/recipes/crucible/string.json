@@ -1,0 +1,23 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "amount": 5,
+      "aspect": "thaumaturge:bestia"
+    },
+    {
+      "aspect": "thaumaturge:fabrico"
+    }
+  ],
+  "catalyst": {
+    "tag": "forge:crops/wheat"
+  },
+  "research": {
+    "entry": "thaumaturge:hedge_alchemy",
+    "stage": 2
+  },
+  "result": {
+    "Count": 1,
+    "id": "minecraft:string"
+  }
+}

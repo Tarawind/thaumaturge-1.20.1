@@ -1,0 +1,35 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ignis"
+    },
+    {
+      "aspect": "thaumaturge:aqua"
+    }
+  ],
+  "key": {
+    "B": {
+      "tag": "forge:plates/brass"
+    },
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    }
+  },
+  "pattern": [
+    " B ",
+    "ISI",
+    " B "
+  ],
+  "research": {
+    "entry": "thaumaturge:base_artifice"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:mechanism_simple"
+  },
+  "vis": 10
+}

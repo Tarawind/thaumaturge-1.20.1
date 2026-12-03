@@ -1,0 +1,30 @@
+{
+  "aspect": {
+    "affinity": "imbue",
+    "default": "thaumaturge:victus"
+  },
+  "behavior": {
+    "type": "thaumaturge:imbue"
+  },
+  "complexity": 3,
+  "icon": "thaumaturge:textures/foci/imbue.png",
+  "research": {
+    "entry": "thaumaturge:focus_imbue"
+  },
+  "settings": [
+    {
+      "complexity": 2.0,
+      "default": 1,
+      "key": "potency",
+      "max": 3,
+      "min": 1
+    },
+    {
+      "complexity": 1.0,
+      "default": 3,
+      "key": "duration",
+      "max": 10,
+      "min": 1
+    }
+  ]
+}

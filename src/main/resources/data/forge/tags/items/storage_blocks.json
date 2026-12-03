@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#forge:storage_blocks/amber",
+    "#forge:storage_blocks/brass",
+    "#forge:storage_blocks/thaumium",
+    "#forge:storage_blocks/void_metal",
+    "#forge:storage_blocks/flesh",
+    "#forge:storage_blocks/tallow"
+  ]
+}

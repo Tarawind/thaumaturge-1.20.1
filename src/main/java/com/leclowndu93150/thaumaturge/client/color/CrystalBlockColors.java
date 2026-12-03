@@ -1,0 +1,46 @@
+package com.leclowndu93150.thaumaturge.client.color;
+import com.leclowndu93150.thaumaturge.port.PortColors;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.registry.TTBlocks;
+import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.util.FastColor.ARGB32;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class CrystalBlockColors {
+    /*
+     * The seven aspect colours, packed RGB and defined here once: the block handler below tints placed clusters with
+     * them and {@link TTColorHandlers} tints the matching items with the same values.
+     */
+    static final int AER = 0xFFFF7E;
+    static final int IGNIS = 0xFF5A01;
+    static final int AQUA = 0x3CD4FC;
+    static final int TERRA = 0x56C000;
+    static final int ORDO = 0xD5D4EC;
+    static final int PERDITIO = 0x404040;
+    static final int VITIUM = 0x800080;
+
+    private CrystalBlockColors() {}
+
+    @SubscribeEvent
+    public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
+        register(event, TTBlocks.CRYSTAL_AER.get(), AER);
+        register(event, TTBlocks.CRYSTAL_IGNIS.get(), IGNIS);
+        register(event, TTBlocks.CRYSTAL_AQUA.get(), AQUA);
+        register(event, TTBlocks.CRYSTAL_TERRA.get(), TERRA);
+        register(event, TTBlocks.CRYSTAL_ORDO.get(), ORDO);
+        register(event, TTBlocks.CRYSTAL_PERDITIO.get(), PERDITIO);
+        register(event, TTBlocks.CRYSTAL_VITIUM.get(), VITIUM);
+    }
+
+    private static void register(RegisterColorHandlersEvent.Block event, Block block, int rgb) {
+        int argb = PortColors.opaque(rgb);
+        BlockColor color = (state, level, pos, tintIndex) -> argb;
+        event.register(color, block);
+    }
+}

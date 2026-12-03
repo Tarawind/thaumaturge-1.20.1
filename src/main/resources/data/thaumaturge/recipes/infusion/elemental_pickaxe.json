@@ -1,0 +1,49 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 30,
+      "aspect": "thaumaturge:ignis"
+    },
+    {
+      "amount": 30,
+      "aspect": "thaumaturge:metallum"
+    },
+    {
+      "amount": 30,
+      "aspect": "thaumaturge:sensus"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:thaumium_pickaxe"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "tag": "forge:nuggets/quartz"
+    },
+    {
+      "tag": "forge:planks/greatwood"
+    }
+  ],
+  "instability": 1,
+  "research": {
+    "entry": "thaumaturge:elemental_tools"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:elemental_pickaxe",
+    "tag": {
+      "Damage": 0,
+      "infusion_enchantments": {
+        "refining": 1,
+        "sounding": 2
+      }
+    }
+  }
+}

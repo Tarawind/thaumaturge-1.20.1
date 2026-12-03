@@ -1,0 +1,31 @@
+{
+  "aspect": "thaumaturge:potentia",
+  "behavior": {
+    "type": "thaumaturge:stat",
+    "changes": [
+      {
+        "base": 1.0,
+        "level": "level",
+        "operation": "multiply",
+        "per_level": 0.25,
+        "stat": "thaumaturge:power"
+      }
+    ]
+  },
+  "color": 5929108,
+  "complexity": 3,
+  "icon": "thaumaturge:textures/foci/potency.png",
+  "max_per_spell": 1,
+  "research": {
+    "entry": "thaumaturge:focus_amplify"
+  },
+  "settings": [
+    {
+      "complexity": 3.0,
+      "default": 1,
+      "key": "level",
+      "max": 3,
+      "min": 1
+    }
+  ]
+}

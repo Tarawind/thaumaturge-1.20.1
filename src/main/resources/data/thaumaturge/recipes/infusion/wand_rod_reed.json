@@ -1,0 +1,36 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 12,
+      "aspect": "thaumaturge:aer"
+    },
+    {
+      "amount": 6,
+      "aspect": "thaumaturge:praecantatio"
+    },
+    {
+      "amount": 6,
+      "aspect": "thaumaturge:motus"
+    }
+  ],
+  "catalyst": {
+    "item": "minecraft:sugar_cane"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    }
+  ],
+  "instability": 3,
+  "research": {
+    "entry": "thaumaturge:rod_reed"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:wand_rod_reed"
+  }
+}

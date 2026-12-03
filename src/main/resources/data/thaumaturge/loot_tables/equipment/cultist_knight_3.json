@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "thaumaturge:equipment/cultist_knight_1"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturge:thaumium_sword",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 2,
+          "name": "thaumaturge:equipment/cultist_knight_2"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

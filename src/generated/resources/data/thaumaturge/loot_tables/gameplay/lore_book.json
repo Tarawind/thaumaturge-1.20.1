@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{author:\"A Thaumaturge\",pages:['{\"translate\":\"book.thaumaturge.lore_book.page_1\"}','{\"translate\":\"book.thaumaturge.lore_book.page_2\"}','{\"translate\":\"book.thaumaturge.lore_book.page_3\"}','{\"translate\":\"book.thaumaturge.lore_book.page_4\"}','{\"translate\":\"book.thaumaturge.lore_book.page_5\"}','{\"translate\":\"book.thaumaturge.lore_book.page_6\"}','{\"translate\":\"book.thaumaturge.lore_book.page_7\"}','{\"translate\":\"book.thaumaturge.lore_book.page_8\"}','{\"translate\":\"book.thaumaturge.lore_book.page_9\"}','{\"translate\":\"book.thaumaturge.lore_book.page_10\"}','{\"translate\":\"book.thaumaturge.lore_book.page_11\"}','{\"translate\":\"book.thaumaturge.lore_book.page_12\"}','{\"translate\":\"book.thaumaturge.lore_book.page_13\"}','{\"translate\":\"book.thaumaturge.lore_book.page_14\"}','{\"translate\":\"book.thaumaturge.lore_book.page_15\"}','{\"translate\":\"book.thaumaturge.lore_book.page_16\"}','{\"translate\":\"book.thaumaturge.lore_book.page_17\"}'],title:\"A Message to the World\"}"
+            }
+          ],
+          "name": "minecraft:written_book"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "thaumaturge:gameplay/lore_book"
+}

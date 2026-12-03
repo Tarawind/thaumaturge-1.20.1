@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "group": "amber",
+  "ingredient": {
+    "tag": "forge:ores/amber"
+  },
+  "result": "thaumaturge:amber"
+}

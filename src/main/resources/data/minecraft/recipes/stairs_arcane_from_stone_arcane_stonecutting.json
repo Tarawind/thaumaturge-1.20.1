@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "thaumaturge:stone_arcane"
+  },
+  "result": "thaumaturge:stairs_arcane"
+}

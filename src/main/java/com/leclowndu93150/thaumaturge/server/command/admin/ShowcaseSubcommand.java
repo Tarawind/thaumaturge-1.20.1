@@ -1,0 +1,71 @@
+package com.leclowndu93150.thaumaturge.server.command.admin;
+
+import com.leclowndu93150.thaumaturge.registry.TTBlocks;
+import com.leclowndu93150.thaumaturge.registry.TTEntities;
+import com.leclowndu93150.thaumaturge.registry.TTItems;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.List;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.registries.RegistryObject;
+
+final class ShowcaseSubcommand implements AdminSubcommand {
+    private static final String POS = "pos";
+    private static final SimpleCommandExceptionType TOO_TALL =
+            new SimpleCommandExceptionType(Component.translatable("commands.thaumaturge.showcase.too_tall"));
+    private static final SimpleCommandExceptionType UNLOADED =
+            new SimpleCommandExceptionType(Component.translatable("commands.thaumaturge.showcase.unloaded"));
+
+    @Override
+    public LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext context) {
+        return Commands.literal("showcase")
+                .executes(ctx -> build(
+                        ctx.getSource(), BlockPos.containing(ctx.getSource().getPosition())))
+                .then(Commands.argument(POS, BlockPosArgument.blockPos())
+                        .executes(ctx -> build(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, POS))));
+    }
+
+    private static int build(CommandSourceStack source, BlockPos origin) throws CommandSyntaxException {
+        List<Block> blocks = TTBlocks.BLOCKS.getEntries().stream()
+                .<Block>map(RegistryObject::get)
+                .filter(block -> block.asItem() instanceof BlockItem item && item.getBlock() == block)
+                .toList();
+        List<Item> items = TTItems.ITEMS.getEntries().stream()
+                .<Item>map(RegistryObject::get)
+                .toList();
+        List<EntityType<?>> entities = TTEntities.ENTITIES.getEntries().stream()
+                .<EntityType<?>>map(RegistryObject::get)
+                .toList();
+        ShowcaseBuilder builder = new ShowcaseBuilder(
+                source.getLevel(), origin, Direction.fromYRot(source.getRotation().y), blocks, items, entities);
+        if (!builder.fitsHeight()) {
+            throw TOO_TALL.create();
+        }
+        if (!builder.isLoaded()) {
+            throw UNLOADED.create();
+        }
+        builder.build();
+        source.sendSuccess(
+                () -> Component.translatable(
+                        "commands.thaumaturge.showcase.built",
+                        blocks.size(),
+                        items.size(),
+                        entities.size(),
+                        origin.getX(),
+                        origin.getY(),
+                        origin.getZ()),
+                true);
+        return blocks.size() + items.size() + entities.size();
+    }
+}

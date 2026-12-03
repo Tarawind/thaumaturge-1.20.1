@@ -1,0 +1,65 @@
+package com.leclowndu93150.thaumaturge.client.particle;
+
+import com.leclowndu93150.thaumaturge.content.particle.ScanGlyphParticleOptions;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.RandomSource;
+
+public final class ScanGlyphParticle extends TTParticle {
+    private static final int LIFETIME = 44;
+    private static final float SIZE = 0.9F;
+    private static final float HOLD_ALPHA = 0.9F;
+    private static final int TICKS_PER_FRAME = 2;
+
+    private final boolean additive;
+
+    private ScanGlyphParticle(
+            ClientLevel level, double x, double y, double z, ScanGlyphParticleOptions options, ParticleSheet sheet) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sheet);
+        setColor(options.color());
+        this.additive = options.additive();
+        this.lifetime = LIFETIME;
+        this.quadSize = SIZE;
+        this.alpha = 0.0F;
+        setDelay(options.delay());
+    }
+
+    @Override
+    protected void update() {
+        frame(this.age / TICKS_PER_FRAME % sheetFrames());
+        this.alpha = HOLD_ALPHA * Keyframes.sample(progress(), 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F);
+    }
+
+    @Override
+    public ParticleRenderType getRenderType() {
+        return this.additive
+                ? TTParticleLayers.additiveNoDepth(this.sheet)
+                : TTParticleLayers.translucentNoDepth(this.sheet);
+    }
+
+    @Override
+    protected int getLightColor(float partialTick) {
+        return LightTexture.FULL_BRIGHT;
+    }
+
+    public static final class Provider implements ParticleProvider<ScanGlyphParticleOptions> {
+        private static final ParticleSheet SHEET = TTParticleSheets.sheet("scan_glyph");
+
+        @Override
+        public Particle createParticle(
+                ScanGlyphParticleOptions options,
+                ClientLevel level,
+                double x,
+                double y,
+                double z,
+                double vx,
+                double vy,
+                double vz) {
+            RandomSource random = level.getRandom();
+            return new ScanGlyphParticle(level, x, y, z, options, SHEET);
+        }
+    }
+}

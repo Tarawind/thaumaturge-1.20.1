@@ -1,0 +1,44 @@
+package com.leclowndu93150.thaumaturge.content.equipment;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.registry.TTItems;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.VanillaGameEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID)
+public final class EquipmentEvents {
+    private EquipmentEvents() {}
+
+    @SubscribeEvent
+    public static void onIncomingDamage(LivingHurtEvent event) {
+        if (!event.getSource().is(DamageTypeTags.IS_FALL) || !(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        if (!player.getItemBySlot(EquipmentSlot.FEET).is(TTItems.TRAVELLER_BOOTS.get())) {
+            return;
+        }
+        float reduced = Math.max(0.0F, event.getAmount() / 2.0F - 1.0F);
+        if (reduced < 1.0F) {
+            event.setCanceled(true);
+        } else {
+            event.setAmount(reduced);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onVanillaGameEvent(VanillaGameEvent event) {
+        // 1.20.1 game events have no key; they are plain singletons.
+        if (event.getVanillaEvent() == GameEvent.ITEM_INTERACT_FINISH
+                && event.getCause() instanceof LivingEntity living
+                && living.getUseItem().getItem() instanceof ElementalSwordItem) {
+            event.setCanceled(true);
+        }
+    }
+}

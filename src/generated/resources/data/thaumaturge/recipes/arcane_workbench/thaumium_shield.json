@@ -1,0 +1,36 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "amount": 2,
+      "aspect": "thaumaturge:terra"
+    },
+    {
+      "aspect": "thaumaturge:ordo"
+    }
+  ],
+  "key": {
+    "G": {
+      "tag": "forge:planks/greatwood"
+    },
+    "T": {
+      "tag": "forge:plates/thaumium"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "TTT",
+    " G "
+  ],
+  "research": {
+    "entry": "thaumaturge:thaumium_shield"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:thaumium_shield",
+    "tag": {
+      "Damage": 0
+    }
+  },
+  "vis": 60
+}

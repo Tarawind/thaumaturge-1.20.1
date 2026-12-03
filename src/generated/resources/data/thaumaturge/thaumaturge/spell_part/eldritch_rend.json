@@ -1,0 +1,8 @@
+{
+  "behavior": {
+    "type": "thaumaturge:eldritch_rend"
+  },
+  "color": 13482222,
+  "hidden": true,
+  "icon": "thaumaturge:textures/foci/flux.png"
+}

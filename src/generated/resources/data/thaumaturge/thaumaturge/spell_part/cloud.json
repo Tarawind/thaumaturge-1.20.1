@@ -1,0 +1,30 @@
+{
+  "aspect": "thaumaturge:alkimia",
+  "behavior": {
+    "type": "thaumaturge:cloud"
+  },
+  "color": 11915696,
+  "complexity": 4,
+  "icon": "thaumaturge:textures/foci/cloud.png",
+  "power": 0.5,
+  "research": {
+    "entry": "thaumaturge:focus_cloud"
+  },
+  "settings": [
+    {
+      "complexity": 2.0,
+      "default": 1,
+      "key": "radius",
+      "max": 3,
+      "min": 1
+    },
+    {
+      "complexity": 1.0,
+      "default": 10,
+      "key": "duration",
+      "max": 30,
+      "min": 5,
+      "step": 5
+    }
+  ]
+}

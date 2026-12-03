@@ -1,0 +1,45 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 80,
+      "aspect": "thaumaturge:exanimis"
+    },
+    {
+      "amount": 80,
+      "aspect": "thaumaturge:victus"
+    },
+    {
+      "amount": 20,
+      "aspect": "thaumaturge:praemunio"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:fortress_helm"
+  },
+  "catalyst_patch": {},
+  "components": [
+    {
+      "tag": "forge:dyes/red"
+    },
+    {
+      "tag": "forge:plates/iron"
+    },
+    {
+      "tag": "forge:leather"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "minecraft:milk_bucket"
+    },
+    {
+      "tag": "forge:plates/iron"
+    }
+  ],
+  "instability": 8,
+  "research": {
+    "entry": "thaumaturge:fortress_mask"
+  }
+}

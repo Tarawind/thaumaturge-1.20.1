@@ -1,0 +1,76 @@
+package com.leclowndu93150.thaumaturge.debug.network;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
+import com.leclowndu93150.thaumaturge.port.StreamCodec;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import org.jetbrains.annotations.ApiStatus;
+
+public final class HitResultStreamCodecs {
+
+    @ApiStatus.Internal
+    public static final StreamCodec<FriendlyByteBuf, HitResult> HIT_RESULT =
+            StreamCodec.of(HitResultStreamCodecs::encode, HitResultStreamCodecs::decode);
+
+    private static void encode(FriendlyByteBuf buf, HitResult hit) {
+
+        buf.writeEnum(hit.getType());
+
+        switch (hit.getType()) {
+            case MISS -> {
+                buf.writeVector3f(hit.getLocation().toVector3f());
+            }
+
+            case BLOCK -> {
+                BlockHitResult block = (BlockHitResult) hit;
+
+                buf.writeVector3f(block.getLocation().toVector3f());
+                buf.writeBlockPos(block.getBlockPos());
+                buf.writeEnum(block.getDirection());
+                buf.writeBoolean(block.isInside());
+            }
+
+            case ENTITY -> {
+                EntityHitResult entity = (EntityHitResult) hit;
+
+                buf.writeVector3f(entity.getLocation().toVector3f());
+                buf.writeVarInt(entity.getEntity().getId());
+            }
+        }
+    }
+
+    private static HitResult decode(FriendlyByteBuf buf) {
+        HitResult.Type type = buf.readEnum(HitResult.Type.class);
+
+        return switch (type) {
+            case MISS -> BlockHitResult.miss(new Vec3(buf.readVector3f()), Direction.NORTH, BlockPos.ZERO);
+
+            case BLOCK -> {
+                Vec3 location = new Vec3(buf.readVector3f());
+                BlockPos pos = buf.readBlockPos();
+
+                yield new BlockHitResult(location, buf.readEnum(Direction.class), pos, buf.readBoolean());
+            }
+
+            case ENTITY -> {
+                Vec3 location = new Vec3(buf.readVector3f());
+                int entityId = buf.readVarInt();
+
+                // Clientbound only, but a server that ever decodes this must not reach for a client level.
+                if (!FMLEnvironment.dist.isClient()) {
+                    yield BlockHitResult.miss(location, Direction.NORTH, BlockPos.ZERO);
+                }
+
+                yield new EntityHitResult(Minecraft.getInstance().level.getEntity(entityId), location);
+            }
+        };
+    }
+
+    private HitResultStreamCodecs() {}
+}

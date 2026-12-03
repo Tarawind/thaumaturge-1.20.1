@@ -1,0 +1,112 @@
+package com.leclowndu93150.thaumaturge.client.tooltip;
+import com.leclowndu93150.thaumaturge.port.capability.PortCapabilities;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectComponents;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectKnowledgeAccess;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.essentia.IItemEssentia;
+import com.leclowndu93150.thaumaturge.api.items.ILabel;
+import com.leclowndu93150.thaumaturge.content.essentia.EssentiaTransportHelper;
+import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID, value = Dist.CLIENT)
+public final class AspectContainerTooltipHandler {
+    private AspectContainerTooltipHandler() {}
+
+    @SubscribeEvent
+    public static void onItemTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.isEmpty()) {
+            return;
+        }
+        IItemEssentia essentia = PortCapabilities.get(stack, EssentiaCapabilities.CONTAINER);
+        int filterLine = 1;
+        if (essentia != null) {
+            filterLine = renderAspectList(essentia.getAspects(), event.getToolTip());
+        }
+
+        ResourceKey<IAspect> filter = TTDataComponents.ASPECT_FILTER.get().get(stack);
+        if (filter == null && stack.getItem() instanceof ILabel label) {
+            filter = label.getFilteredAspect(stack);
+        }
+        // 1.20.1's tooltip event carries no lookup context; the client level is the same source.
+        net.minecraft.client.multiplayer.ClientLevel tooltipLevel = Minecraft.getInstance().level;
+        HolderLookup.Provider registries = tooltipLevel != null ? tooltipLevel.registryAccess() : null;
+        if (filter == null || registries == null) return;
+        Holder<IAspect> aspect = EssentiaTransportHelper.resolve(registries, filter);
+        if (aspect != null) renderFilter(aspect, event.getToolTip(), filterLine);
+    }
+
+    private static void renderFilter(Holder<IAspect> aspect, List<Component> tooltip, int index) {
+        if (!shouldShow()) {
+            return;
+        }
+        tooltip.add(
+                index++,
+                Component.translatable("tooltip.thaumaturge.filter.header")
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(0xB59ED9))));
+        tooltip.add(
+                index,
+                Component.literal("  ")
+                        .append(AspectComponents.trueName(aspect)
+                                .withStyle(style -> style.withColor(
+                                        TextColor.fromRgb(aspect.value().color())))));
+    }
+
+    private static int renderAspectList(AspectList aspects, List<Component> tooltip) {
+        if (!shouldShow()) {
+            return 1;
+        }
+        if (aspects.isEmpty()) {
+            return 1;
+        }
+        tooltip.add(
+                1,
+                Component.translatable("tooltip.thaumaturge.aspects.header")
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(0xB59ED9))));
+        int index = 2;
+        for (AspectInstance entry : reversedCopy(aspects.sortedByAmount())) {
+            Holder<IAspect> aspect = entry.aspect();
+            Component named = AspectKnowledgeAccess.isKnown(aspect)
+                    ? Component.translatable(
+                            "tooltip.thaumaturge.amount", AspectComponents.name(aspect), entry.amount())
+                    : AspectComponents.name(aspect);
+            MutableComponent line = Component.literal("  ").append(named);
+
+            line.setStyle(Style.EMPTY.withColor(TextColor.fromRgb(aspect.value().color())));
+            tooltip.add(index++, line);
+        }
+        return index;
+    }
+
+    private static boolean shouldShow() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.screen != null;
+    }
+
+    private static List<AspectInstance> reversedCopy(List<AspectInstance> source) {
+        List<AspectInstance> copy = new ArrayList<>(source);
+        Collections.reverse(copy);
+        return copy;
+    }
+}

@@ -1,0 +1,90 @@
+package com.leclowndu93150.thaumaturge.client.render.blockentity;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.registry.TTBlockEntities;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
+
+@EventBusSubscriber(modid = TTIds.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class TTBlockEntityRenderers {
+    private static final float RECHARGE_PEDESTAL_ITEM_SCALE = 1.0F;
+    private static final float RECHARGE_PEDESTAL_FLOAT = 0.2F;
+
+    private TTBlockEntityRenderers() {}
+
+    @SubscribeEvent
+    public static void onRegister(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(TTBlockEntities.INFUSION_MATRIX.get(), InfusionMatrixRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.VIS_RELAY.get(), VisRelayRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.FOCAL_MANIPULATOR.get(), FocalManipulatorRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.PEDESTAL.get(), PedestalRenderer::new);
+        event.registerBlockEntityRenderer(
+                TTBlockEntities.RECHARGE_PEDESTAL.get(),
+                context ->
+                        new RechargePedestalRenderer(context, RECHARGE_PEDESTAL_ITEM_SCALE, RECHARGE_PEDESTAL_FLOAT));
+        TTBlockEntities.essentiaJars().forEach(type -> event.registerBlockEntityRenderer(type, JarRenderer::new));
+        event.registerBlockEntityRenderer(TTBlockEntities.JAR_BRAIN.get(), JarBrainRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.DIOPTRA.get(), DioptraRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.CENTRIFUGE.get(), CentrifugeRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ESSENTIA_RESERVOIR.get(), EssentiaReservoirRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ESSENTIA_CRYSTALIZER.get(), EssentiaCrystalizerRenderer::new);
+        event.registerBlockEntityRenderer(
+                TTBlockEntities.ADVANCED_ALCHEMICAL_FURNACE.get(), AdvancedAlchemicalFurnaceRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.FLUX_SCRUBBER.get(), FluxScrubberRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.GOLEM_BUILDER.get(), GolemBuilderRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.HUNGRY_CHEST.get(), HungryChestRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.CRUCIBLE.get(), CrucibleRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ALEMBIC.get(), AlembicRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.BANNER.get(), BannerRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.BELLOWS.get(), BellowsRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.TUBE_BUFFER.get(), TubeBufferRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.TUBE_VALVE.get(), TubeValveRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ELDRITCH_OBELISK.get(), EldritchObeliskRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.RESEARCH_TABLE.get(), ResearchTableRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ARCANE_WORKBENCH.get(), WorkbenchWandDisplayRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.DECONSTRUCTION_TABLE.get(), DeconstructionTableRenderer::new);
+        event.registerBlockEntityRenderer(
+                TTBlockEntities.ELDRITCH_CAP.get(),
+                context -> new EldritchCapRenderer<>(
+                        context,
+                        EldritchObeliskRenderer.CAP_MODEL,
+                        EldritchCapRenderer.CAP_TEXTURE,
+                        EldritchCapRenderer.CAP_TEXTURE_OUTER,
+                        cap -> 0));
+        event.registerBlockEntityRenderer(TTBlockEntities.ELDRITCH_PORTAL.get(), EldritchPortalRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ELDRITCH_ALTAR.get(), EldritchAltarRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ELDRITCH_NOTHING.get(), EldritchNothingRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.HOLE.get(), HoleRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ELDRITCH_LOCK.get(), EldritchLockRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ELDRITCH_RELIQUARY.get(), EldritchReliquaryRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.PATTERN_CRAFTER.get(), PatternCrafterRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.NODE.get(), NodeRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.JAR_NODE.get(), NodeRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.NODE_STABILIZER.get(), NodeStabilizerRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.NODE_TRANSDUCER.get(), NodeTransducerRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.ARCANE_BORE.get(), ArcaneBoreBlockRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.MIRROR.get(), MirrorRenderer::new);
+        event.registerBlockEntityRenderer(TTBlockEntities.MIRROR_ESSENTIA.get(), MirrorRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onModelsBaked(ModelEvent.BakingCompleted event) {
+        LegacyItemLift.clearBottomLiftCache();
+    }
+
+    @SubscribeEvent
+    public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+        for (ModelResourceLocation modelId : BellowsRenderer.MODEL_IDS) {
+            event.register(modelId);
+        }
+        event.register(MirrorRenderer.FRAME_MODEL_ID);
+        event.register(MirrorRenderer.FRAME_ESSENTIA_MODEL_ID);
+        event.register(TubeValveRenderer.MODEL_ID);
+        event.register(EssentiaCrystalizerRenderer.CRYSTAL_MODEL_ID);
+        event.register(CentrifugeRenderer.SPINNER_MODEL_ID);
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "values": [
+    {
+      "id": "#forge:ores/silver",
+      "required": false
+    },
+    "#forge:ores/gold",
+    "#forge:raw_materials/gold",
+    "#thaumaturge:clusters"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "aspect": {
+    "affinity": "strike",
+    "default": "thaumaturge:ignis"
+  },
+  "behavior": {
+    "type": "thaumaturge:aspect_burst"
+  },
+  "complexity": 6,
+  "icon": "thaumaturge:textures/foci/burst.png",
+  "research": {
+    "entry": "thaumaturge:focus_burst"
+  },
+  "settings": [
+    {
+      "complexity": 2.0,
+      "default": 2,
+      "key": "power",
+      "max": 5,
+      "min": 1
+    },
+    {
+      "complexity": 2.0,
+      "default": 2,
+      "key": "radius",
+      "max": 4,
+      "min": 1
+    }
+  ]
+}

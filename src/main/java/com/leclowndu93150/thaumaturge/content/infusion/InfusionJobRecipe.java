@@ -1,0 +1,40 @@
+package com.leclowndu93150.thaumaturge.content.infusion;
+
+import com.leclowndu93150.thaumaturge.port.PortUtil;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.leclowndu93150.thaumaturge.api.recipe.IInfusionRecipe;
+import java.util.List;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import org.jspecify.annotations.Nullable;
+
+public interface InfusionJobRecipe extends IInfusionRecipe, Recipe<InfusionInput> {
+
+    /** 1.20.1 still asks recipes for an id; the recipe manager keeps the real one in its holder. */
+    @Override
+    default net.minecraft.resources.ResourceLocation getId() {
+        return com.leclowndu93150.thaumaturge.port.recipe.PortRecipeIds.of(this);
+    }
+
+    default @Nullable List<ItemStack> jobComponents(InfusionInput input) {
+        return matchComponents(input.components());
+    }
+
+    default AspectList jobEssentia(InfusionInput input) {
+        return aspects();
+    }
+
+    default int jobInstability(InfusionInput input) {
+        return instability();
+    }
+
+    default ItemStack jobResult(InfusionInput input, RandomSource random, HolderLookup.Provider registries) {
+        return assemble(input, PortUtil.registries());
+    }
+
+    default boolean exactResult() {
+        return true;
+    }
+}

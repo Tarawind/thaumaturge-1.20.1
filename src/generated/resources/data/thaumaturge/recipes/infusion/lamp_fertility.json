@@ -1,0 +1,52 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 20,
+      "aspect": "thaumaturge:bestia"
+    },
+    {
+      "amount": 15,
+      "aspect": "thaumaturge:lux"
+    },
+    {
+      "amount": 15,
+      "aspect": "thaumaturge:victus"
+    },
+    {
+      "amount": 15,
+      "aspect": "thaumaturge:desiderium"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:lamp_arcane"
+  },
+  "components": [
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:crops/wheat"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "tag": "forge:crops/carrot"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    }
+  ],
+  "instability": 4,
+  "research": {
+    "entry": "thaumaturge:lamp_fertility"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:lamp_fertility"
+  }
+}

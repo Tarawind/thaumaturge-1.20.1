@@ -1,0 +1,73 @@
+{
+  "keys": {
+    "A": {
+      "source": {
+        "type": "tag",
+        "tag": "minecraft:anvil"
+      },
+      "target": {
+        "type": "block",
+        "block": "thaumaturge:placeholder_anvil"
+      }
+    },
+    "C": {
+      "source": {
+        "type": "block",
+        "block": "minecraft:cauldron"
+      },
+      "target": {
+        "type": "block",
+        "block": "thaumaturge:placeholder_cauldron"
+      }
+    },
+    "I": {
+      "source": {
+        "type": "block",
+        "block": "minecraft:iron_bars"
+      },
+      "target": {
+        "type": "block",
+        "block": "thaumaturge:placeholder_iron_bars"
+      }
+    },
+    "P": {
+      "source": {
+        "type": "state",
+        "state": {
+          "Name": "minecraft:piston",
+          "Properties": {
+            "extended": "false",
+            "facing": "up"
+          }
+        }
+      },
+      "target": {
+        "type": "block",
+        "block": "thaumaturge:golem_builder"
+      }
+    },
+    "T": {
+      "source": {
+        "type": "block",
+        "block": "thaumaturge:table_stone"
+      },
+      "target": {
+        "type": "block",
+        "block": "thaumaturge:placeholder_table"
+      }
+    }
+  },
+  "pattern": [
+    [
+      "  ",
+      "I "
+    ],
+    [
+      "CA",
+      "PT"
+    ]
+  ],
+  "x_size": 2,
+  "y_size": 2,
+  "z_size": 2
+}

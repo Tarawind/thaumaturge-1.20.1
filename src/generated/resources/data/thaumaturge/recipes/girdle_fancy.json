@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:gems/diamond"
+    },
+    "I": {
+      "tag": "forge:ingots/gold"
+    },
+    "L": {
+      "tag": "forge:leather"
+    }
+  },
+  "pattern": [
+    " L ",
+    "LGL",
+    " I "
+  ],
+  "result": {
+    "item": "thaumaturge:girdle_fancy"
+  },
+  "show_notification": true
+}

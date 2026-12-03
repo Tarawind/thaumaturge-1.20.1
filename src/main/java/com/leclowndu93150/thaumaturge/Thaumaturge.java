@@ -1,0 +1,189 @@
+package com.leclowndu93150.thaumaturge;
+
+import net.minecraftforge.fml.ModLoadingContext;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectIndexAccess;
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.api.aura.VisRelayHelper;
+import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
+import com.leclowndu93150.thaumaturge.api.entity.trait.MobTraits;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCrystalAccess;
+import com.leclowndu93150.thaumaturge.api.golems.GolemDispatch;
+import com.leclowndu93150.thaumaturge.api.items.GogglesAccess;
+import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import com.leclowndu93150.thaumaturge.api.labyrinth.LabyrinthHelper;
+import com.leclowndu93150.thaumaturge.api.recipe.ArcaneCraftCost;
+import com.leclowndu93150.thaumaturge.api.recipe.ArcaneCraftingTransaction;
+import com.leclowndu93150.thaumaturge.api.recipe.InfusionCraftingTransaction;
+import com.leclowndu93150.thaumaturge.api.recipe.ResearchGate;
+import com.leclowndu93150.thaumaturge.api.research.pool.AspectPoolAccess;
+import com.leclowndu93150.thaumaturge.api.research.scan.ScanningManager;
+import com.leclowndu93150.thaumaturge.api.spell.SpellRegistries;
+import com.leclowndu93150.thaumaturge.api.spell.Spells;
+import com.leclowndu93150.thaumaturge.api.taint.TaintApi;
+import com.leclowndu93150.thaumaturge.api.wands.WandAccess;
+import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
+import com.leclowndu93150.thaumaturge.compat.curio.ThaumaturgeCuriosCompat;
+import com.leclowndu93150.thaumaturge.config.ThaumaturgeClientConfig;
+import com.leclowndu93150.thaumaturge.config.ThaumaturgeCommonConfig;
+import com.leclowndu93150.thaumaturge.config.ThaumaturgeServerConfig;
+import com.leclowndu93150.thaumaturge.content.aspect.AspectIndexHolder;
+import com.leclowndu93150.thaumaturge.content.aura.AuraHelperBindings;
+import com.leclowndu93150.thaumaturge.content.aura.relay.VisRelayNetwork;
+import com.leclowndu93150.thaumaturge.content.eldritch.labyrinth.LabyrinthBindings;
+import com.leclowndu93150.thaumaturge.content.entity.trait.MobTraitBindings;
+import com.leclowndu93150.thaumaturge.content.equipment.GogglesBindings;
+import com.leclowndu93150.thaumaturge.content.equipment.RechargeBindings;
+import com.leclowndu93150.thaumaturge.content.equipment.TTMaterials;
+import com.leclowndu93150.thaumaturge.content.golem.GolemBindings;
+import com.leclowndu93150.thaumaturge.content.infusion.InfusionCraftingTransactions;
+import com.leclowndu93150.thaumaturge.content.item.BathSaltsEvents;
+import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
+import com.leclowndu93150.thaumaturge.content.research.pool.AspectPoolBindings;
+import com.leclowndu93150.thaumaturge.content.research.scan.ScanBindings;
+import com.leclowndu93150.thaumaturge.content.spell.engine.SpellBindings;
+import com.leclowndu93150.thaumaturge.content.taint.TaintApiBindings;
+import com.leclowndu93150.thaumaturge.content.wands.WandAccessBindings;
+import com.leclowndu93150.thaumaturge.content.warp.WarpManager;
+import com.leclowndu93150.thaumaturge.content.workbench.ArcaneCraftingTransactions;
+import com.leclowndu93150.thaumaturge.content.workbench.WorkbenchPayment;
+import com.leclowndu93150.thaumaturge.content.world.space.LevelSpaces;
+import com.leclowndu93150.thaumaturge.registry.*;
+import com.leclowndu93150.thaumaturge.registry.TTInstabilityEffects;
+import com.leclowndu93150.thaumaturge.registry.TTLootTypes;
+import com.leclowndu93150.thaumaturge.registry.TTParticles;
+import com.leclowndu93150.thaumaturge.registry.TTSpellActions;
+import com.leclowndu93150.thaumaturge.registry.TTSpellBehaviors;
+import com.leclowndu93150.thaumaturge.registry.TTSpellFx;
+import com.leclowndu93150.thaumaturge.registry.TTIngredientTypes;
+import com.leclowndu93150.thaumaturge.registry.TTTreePlacers;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.common.MinecraftForge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+@Mod(TTIds.MODID)
+public final class Thaumaturge {
+    public static final Logger LOGGER = LoggerFactory.getLogger(TTIds.MODID);
+
+    public Thaumaturge() {
+        // 1.20.1 Forge builds the mod class with a no-argument constructor and hands out the buses statically.
+        IEventBus modBus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
+        ModContainer container = net.minecraftforge.fml.ModLoadingContext.get().getActiveContainer();
+        com.leclowndu93150.thaumaturge.port.event.TickBridge.install();
+        com.leclowndu93150.thaumaturge.port.capability.CapabilityInit.install();
+        com.leclowndu93150.thaumaturge.port.datamap.DataMapInit.install();
+        MinecraftForge.EVENT_BUS.addListener(com.leclowndu93150.thaumaturge.port.RecipeDecode::onAddReloadListener);
+        modBus.addListener(com.leclowndu93150.thaumaturge.port.attachment.PortAttachments::registerCapabilities);
+        MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.entity.Entity.class,
+                (net.minecraftforge.event.AttachCapabilitiesEvent<net.minecraft.world.entity.Entity> event) ->
+                        com.leclowndu93150.thaumaturge.port.attachment.PortAttachments.attach(event));
+        MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.level.chunk.LevelChunk.class,
+                (net.minecraftforge.event.AttachCapabilitiesEvent<net.minecraft.world.level.chunk.LevelChunk> event) ->
+                        com.leclowndu93150.thaumaturge.port.attachment.PortAttachments.attach(event));
+        MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.level.Level.class,
+                (net.minecraftforge.event.AttachCapabilitiesEvent<net.minecraft.world.level.Level> event) ->
+                        com.leclowndu93150.thaumaturge.port.attachment.PortAttachments.attach(event));
+        MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerEvent.Clone event) ->
+                        com.leclowndu93150.thaumaturge.port.attachment.PortAttachments.copyOnDeath(
+                                event.getOriginal(), event.getEntity()));
+        MinecraftForge.EVENT_BUS.addListener(
+                com.leclowndu93150.thaumaturge.port.attachment.AttachmentSyncEvents::onStartTracking);
+        MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) ->
+                        com.leclowndu93150.thaumaturge.port.attachment.AttachmentSyncEvents.onSelfChanged(event));
+        MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) ->
+                        com.leclowndu93150.thaumaturge.port.attachment.AttachmentSyncEvents.onSelfChanged(event));
+        MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) ->
+                        com.leclowndu93150.thaumaturge.port.attachment.AttachmentSyncEvents.onSelfChanged(event));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(BathSaltsEvents::onItemExpire);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(BathSaltsEvents::onEntityTick);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                com.leclowndu93150.thaumaturge.port.PortItemAttributeEvents::onItemAttributes);
+        TTFluidTypes.register(modBus);
+        TTFluids.register(modBus);
+        TTBlocks.register(modBus);
+        TTItems.register(modBus);
+        TTFeatures.register(modBus);
+        TTTreePlacers.register(modBus);
+        TTStructures.register(modBus);
+        TTBlockEntities.register(modBus);
+        TTEntities.register(modBus);
+        TTMenus.register(modBus);
+        TTRecipeTypes.register(modBus);
+        TTRecipeSerializers.register(modBus);
+        TTDataComponents.register(modBus);
+        TTCreativeTabs.register(modBus);
+        TTParticles.register(modBus);
+        TTSounds.register(modBus);
+        TTAttachments.register(modBus);
+        TTDamageTypes.register(modBus);
+        TTMobEffects.register(modBus);
+        TTAttributes.register(modBus);
+        TTChunkGenerators.register(modBus);
+        TTPlacementModifiers.register(modBus);
+        TTGolemTraits.register(modBus);
+        TTMobTraits.register(modBus);
+        TTSpellBehaviors.register(modBus);
+        TTSpellActions.register(modBus);
+        TTSpellFx.register(modBus);
+        TTGolemParts.register(modBus);
+        TTWandParts.register(modBus);
+        TTSeals.register(modBus);
+        TTEntityDataSerializers.register(modBus);
+        TTIngredientTypes.register();
+        TTLabyrinthMarkers.register(modBus);
+        TTLabyrinthEncounterTypes.register(modBus);
+        TTLootTypes.register(modBus);
+        TTInstabilityEffects.register(modBus);
+        TTObeliskSiteBehaviors.register(modBus);
+        TTStructureProcessors.register(modBus);
+        TTGolemAccessories.register();
+
+        // Parked: registry aliases need the 1.21 registry API; 1.20.1 remaps through MissingMappings.
+
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ThaumaturgeCommonConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ThaumaturgeClientConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ThaumaturgeServerConfig.SPEC);
+
+        PlayerResearchAccess.bind(player -> com.leclowndu93150.thaumaturge.port.attachment.PortAttachments.get(player, TTAttachments.KNOWLEDGE));
+        AspectIndexAccess.bind(AspectIndexHolder::get);
+        WandAccess.bind(new WandAccessBindings());
+        EssentiaCrystalAccess.bind(TTItems.ESSENTIA_CRYSTAL, TTDataComponents.CRYSTAL_ASPECT);
+        EssentiaAccess.bind(TTDataComponents.ASPECT_FILTER);
+        ArcaneCraftCost.bind(WorkbenchPayment::cost);
+        ArcaneCraftingTransaction.bind(new ArcaneCraftingTransactions());
+        InfusionCraftingTransaction.bind(new InfusionCraftingTransactions());
+        AuraHelper.bind(new AuraHelperBindings());
+        VisRelayHelper.bind(new VisRelayNetwork());
+        TaintApi.bind(new TaintApiBindings());
+        MobTraits.bind(new MobTraitBindings());
+        WarpHelper.bind(new WarpManager.Bindings());
+        ScanningManager.bind(new ScanBindings());
+        GolemDispatch.bind(new GolemBindings());
+        AspectPoolAccess.bind(new AspectPoolBindings());
+        ResearchGate.bind(ResearchManager::doesPassGate);
+        RechargeAccess.bind(new RechargeBindings());
+        GogglesAccess.bind(new GogglesBindings());
+        SpellRegistries.bind(
+                com.leclowndu93150.thaumaturge.api.spell.behavior.SpellBehaviorType.REGISTRY_KEY,
+                com.leclowndu93150.thaumaturge.api.spell.affinity.SpellActionType.REGISTRY_KEY,
+                com.leclowndu93150.thaumaturge.api.spell.fx.SpellFxStyle.REGISTRY_KEY);
+        Spells.bind(new SpellBindings());
+
+        LabyrinthHelper.bind(new LabyrinthBindings());
+        if (ModList.get().isLoaded(TTIds.CURIOS)) ThaumaturgeCuriosCompat.init(modBus);
+        net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
+                net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> com.leclowndu93150.thaumaturge.client.ThaumaturgeClient::init);
+        // Parked: the level-space bridge needs the Sable mod, which has no 1.20.1 build.
+        // if (ModList.get().isLoaded(TTIds.SABLE)) LevelSpaces.install(new SableLevelSpaces());
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aqua"
+    }
+  ],
+  "ingredients": [
+    {
+      "tag": "forge:dusts/redstone"
+    },
+    {
+      "tag": "forge:ingots/gold"
+    }
+  ],
+  "research": {
+    "entry": "thaumaturge:infusion_stable"
+  },
+  "result": {
+    "Count": 2,
+    "id": "thaumaturge:inlay"
+  },
+  "vis": 25
+}

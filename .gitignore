@@ -1,0 +1,33 @@
+# Gradle and build output
+.gradle/
+build/
+out/
+
+# Minecraft development runs
+run/
+logs/
+crash-reports/
+reports/
+
+# Local scratch
+tmp/
+*.log
+*.class
+
+# Jars other than the Gradle wrapper
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db

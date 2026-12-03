@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stone_arcane": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "thaumaturge:stone_arcane"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:slab_arcane_stone_from_stone_arcane_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_stone_arcane",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:slab_arcane_stone_from_stone_arcane_stonecutting"
+    ]
+  },
+  "sends_telemetry_event": false
+}

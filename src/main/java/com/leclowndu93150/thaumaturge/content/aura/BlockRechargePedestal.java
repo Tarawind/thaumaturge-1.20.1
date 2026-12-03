@@ -1,0 +1,146 @@
+package com.leclowndu93150.thaumaturge.content.aura;
+
+import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
+import com.leclowndu93150.thaumaturge.registry.TTBlockEntities;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+public final class BlockRechargePedestal extends BaseEntityBlock {
+    private static final float POP_VOLUME = 0.25F;
+    private static final float TAKE_PITCH = 1.45F;
+    private static final float PLACE_PITCH = 1.7F;
+    private static final float PITCH_WOBBLE = 0.12F;
+
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(1.0, 0.0, 1.0, 15.0, 2.0, 15.0),
+            Block.box(2.0, 2.0, 2.0, 14.0, 4.0, 14.0),
+            Block.box(4.0, 12.0, 4.0, 12.0, 14.0, 12.0),
+            Block.box(4.0, 14.0, 4.0, 6.0, 16.0, 6.0),
+            Block.box(4.0, 14.0, 10.0, 6.0, 16.0, 12.0),
+            Block.box(5.0, 4.0, 5.0, 11.0, 12.0, 11.0),
+            Block.box(6.0, 14.0, 6.0, 10.0, 15.0, 10.0),
+            Block.box(10.0, 14.0, 4.0, 12.0, 16.0, 6.0),
+            Block.box(10.0, 14.0, 10.0, 12.0, 16.0, 12.0));
+
+    public BlockRechargePedestal(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BlockEntityRechargePedestal(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
+        return createTickerHelper(
+                type, TTBlockEntities.RECHARGE_PEDESTAL.get(), BlockEntityRechargePedestal::serverTick);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+        protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        return interact(level, pos, player, InteractionHand.MAIN_HAND);
+    }
+
+        @Override
+    public InteractionResult use(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.isEmpty()) {
+            return useWithoutItem(state, level, pos, player, hit);
+        }
+
+        InteractionResult result = interact(level, pos, player, hand);
+        if (result == InteractionResult.PASS) {
+            return InteractionResult.PASS;
+        }
+        return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+    }
+
+    private InteractionResult interact(Level level, BlockPos pos, Player player, InteractionHand hand) {
+        if (!(level.getBlockEntity(pos) instanceof BlockEntityRechargePedestal pedestal)) {
+            return InteractionResult.PASS;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        ItemStack current = pedestal.getItem();
+        boolean taking = !current.isEmpty();
+        if (!taking && !(RechargeAccess.isRechargeable(held)) && !(held.getItem() instanceof ItemWand)) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (taking) {
+            pedestal.setItem(ItemStack.EMPTY);
+            returnToPlayer(player, current);
+            playPop(level, pos, TAKE_PITCH);
+        } else {
+            pedestal.setItem(held.copyWithCount(1));
+            held.shrink(1);
+            playPop(level, pos, PLACE_PITCH);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    private static void returnToPlayer(Player player, ItemStack stack) {
+        boolean stored = player.getInventory().add(stack);
+        if (!stored || !stack.isEmpty()) {
+            player.drop(stack, false);
+        }
+    }
+
+    private static void playPop(Level level, BlockPos pos, float pitch) {
+        float wobble = (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * PITCH_WOBBLE;
+        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, POP_VOLUME, pitch + wobble);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!movedByPiston && !state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof BlockEntityRechargePedestal pedestal
+                    && !pedestal.getItem().isEmpty()) {
+                Containers.dropItemStack(
+                        level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, pedestal.getItem());
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+}

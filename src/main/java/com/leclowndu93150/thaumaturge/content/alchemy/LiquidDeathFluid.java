@@ -1,0 +1,82 @@
+package com.leclowndu93150.thaumaturge.content.alchemy;
+
+import com.leclowndu93150.thaumaturge.api.damagesource.TTDamageSources;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
+import com.leclowndu93150.thaumaturge.port.fluid.BaseFlowingFluid;
+
+public abstract class LiquidDeathFluid extends BaseFlowingFluid {
+    private static final float MAX_AMOUNT = 8.0F;
+    private static final float BASE_DAMAGE = 1.0F;
+    private static final int LEVELS_PER_DAMAGE_STEP = 2;
+    private static final double FULL_DEPTH_HORIZONTAL = 0.38;
+    private static final double FULL_DEPTH_VERTICAL = 0.6;
+
+    protected LiquidDeathFluid(Properties properties) {
+        super(properties);
+    }
+
+    public static void applyEntityInside(Level level, BlockPos pos, Entity entity) {
+        FluidState fs = level.getFluidState(pos);
+        int amount = fs.getAmount();
+        if (!entity.blockPosition().equals(pos)) {
+            return;
+        }
+        double depth = amount / MAX_AMOUNT;
+        double horizontal = Mth.lerp(depth, 1.0, FULL_DEPTH_HORIZONTAL);
+        double vertical = Mth.lerp(depth, 1.0, FULL_DEPTH_VERTICAL);
+        entity.makeStuckInBlock(fs.createLegacyBlock(), new Vec3(horizontal, vertical, horizontal));
+        if (!level.isClientSide() && entity instanceof LivingEntity) {
+            entity.hurt(TTDamageSources.dissolve(level), damageFor(amount));
+        }
+    }
+
+    private static float damageFor(int amount) {
+        return BASE_DAMAGE + Mth.ceil(amount / (float) LEVELS_PER_DAMAGE_STEP);
+    }
+
+    public static final class Source extends LiquidDeathFluid {
+        public Source(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public int getAmount(FluidState state) {
+            return Mth.floor(MAX_AMOUNT);
+        }
+
+        @Override
+        public boolean isSource(FluidState state) {
+            return true;
+        }
+    }
+
+    public static final class Flowing extends LiquidDeathFluid {
+        public Flowing(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+            super.createFluidStateDefinition(builder);
+            builder.add(LEVEL);
+        }
+
+        @Override
+        public int getAmount(FluidState state) {
+            return state.getValue(LEVEL);
+        }
+
+        @Override
+        public boolean isSource(FluidState state) {
+            return false;
+        }
+    }
+}

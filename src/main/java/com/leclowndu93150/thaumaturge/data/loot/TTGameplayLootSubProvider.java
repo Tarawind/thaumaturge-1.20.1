@@ -1,0 +1,243 @@
+package com.leclowndu93150.thaumaturge.data.loot;
+
+import com.leclowndu93150.thaumaturge.data.lang.LoreBookTextEn;
+import com.leclowndu93150.thaumaturge.registry.TTItems;
+import com.leclowndu93150.thaumaturge.registry.TTLootTables;
+import java.util.function.BiConsumer;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.loot.LootTableSubProvider;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.entries.LootTableReference;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.functions.SetNbtFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+
+public final class TTGameplayLootSubProvider implements LootTableSubProvider {
+    private static final float BAG_MIN_ROLLS = 8.0F;
+    private static final float BAG_MAX_ROLLS = 12.0F;
+
+    private static final int COMMON_EMPTY_WEIGHT = 6;
+    private static final int UNCOMMON_EMPTY_WEIGHT = 12;
+    private static final int RARE_EMPTY_WEIGHT = 40;
+    private static final int LIBRARY_EMPTY_WEIGHT = 1;
+    private static final int SMITH_EMPTY_WEIGHT = 1;
+
+    private static final float LORE_CHANCE = 0.0005F;
+    private static final float ARCANE_TEMPLATE_TREASURE_CHANCE = 0.1F;
+    private static final float ARCANE_TEMPLATE_COMMON_BAG_CHANCE = 0.05F;
+    private static final float OCCULT_TEMPLATE_UNCOMMON_BAG_CHANCE = 0.05F;
+    private static final float OCCULT_TEMPLATE_RARE_BAG_CHANCE = 0.1F;
+    private static final float KEY_ROOM_POOL_MIN = 2.0F;
+    private static final float KEY_ROOM_POOL_MAX = 4.0F;
+    private static final float KEY_ROOM_CHEST_ROLLS = 2.0F;
+    private static final float BOSS_BAGS_MIN = 1.0F;
+    private static final float BOSS_BAGS_MAX = 2.0F;
+    private static final float BOSS_POOL_MIN = 4.0F;
+    private static final float BOSS_POOL_MAX = 6.0F;
+    private static final float BOSS_CHEST_ROLLS = 4.0F;
+    private static final String LORE_TITLE = "A Message to the World";
+    private static final String LORE_AUTHOR = "A Thaumaturge";
+
+    public TTGameplayLootSubProvider(HolderLookup.Provider registries) {}
+
+    @Override
+    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        output.accept(
+                TTLootTables.LOOT_BAG_COMMON.location(),
+                bagTable(TreasureLootPools.COMMON)
+                        .withPool(templatePool(
+                                TTItems.ARCANE_ARMOR_TRIM_SMITHING_TEMPLATE.get(), ARCANE_TEMPLATE_COMMON_BAG_CHANCE)));
+        output.accept(
+                TTLootTables.LOOT_BAG_UNCOMMON.location(),
+                bagTable(TreasureLootPools.UNCOMMON)
+                        .withPool(templatePool(
+                                TTItems.OCCULT_ARMOR_TRIM_SMITHING_TEMPLATE.get(),
+                                OCCULT_TEMPLATE_UNCOMMON_BAG_CHANCE)));
+        output.accept(
+                TTLootTables.LOOT_BAG_RARE.location(),
+                bagTable(TreasureLootPools.RARE)
+                        .withPool(lorePool())
+                        .withPool(templatePool(
+                                TTItems.OCCULT_ARMOR_TRIM_SMITHING_TEMPLATE.get(), OCCULT_TEMPLATE_RARE_BAG_CHANCE)));
+
+        output.accept(
+                TTLootTables.TREASURE_COMMON.location(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(EmptyLootItem.emptyItem().setWeight(COMMON_EMPTY_WEIGHT))
+                                .add(entry(TTItems.LOOT_BAG_COMMON.get(), 2))
+                                .add(entry(TTItems.QUICKSILVER.get(), 2, 1.0F, 3.0F))
+                                .add(entry(TTItems.AMBER.get(), 2, 1.0F, 3.0F))
+                                .add(entry(TTItems.NUGGET_QUICKSILVER.get(), 2, 2.0F, 6.0F))
+                                .add(entry(TTItems.SALIS_MUNDUS.get(), 1, 1.0F, 2.0F)))
+                        .withPool(templatePool(
+                                TTItems.ARCANE_ARMOR_TRIM_SMITHING_TEMPLATE.get(), ARCANE_TEMPLATE_TREASURE_CHANCE)));
+
+        output.accept(
+                TTLootTables.TREASURE_UNCOMMON.location(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(EmptyLootItem.emptyItem().setWeight(UNCOMMON_EMPTY_WEIGHT))
+                                .add(entry(TTItems.LOOT_BAG_UNCOMMON.get(), 2))
+                                .add(entry(TTItems.AMULET_MUNDANE.get(), 1))
+                                .add(entry(TTItems.RING_MUNDANE.get(), 1))
+                                .add(entry(TTItems.GIRDLE_MUNDANE.get(), 1))
+                                .add(entry(TTItems.CURIO_ARCANE.get(), 2))
+                                .add(entry(TTItems.CURIO_PRESERVED.get(), 1))));
+
+        output.accept(
+                TTLootTables.TREASURE_RARE.location(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(EmptyLootItem.emptyItem().setWeight(RARE_EMPTY_WEIGHT))
+                                .add(entry(TTItems.LOOT_BAG_RARE.get(), 3))
+                                .add(entry(TTItems.THAUMONOMICON.get(), 1))
+                                .add(entry(TTItems.THAUMIUM_SWORD.get(), 1))
+                                .add(entry(TTItems.THAUMIUM_PICKAXE.get(), 1))
+                                .add(entry(TTItems.THAUMIUM_AXE.get(), 1))
+                                .add(entry(TTItems.THAUMIUM_HOE.get(), 1))
+                                .add(entry(TTItems.AMULET_FANCY.get(), 1))
+                                .add(entry(TTItems.RING_FANCY.get(), 1))
+                                .add(entry(TTItems.GIRDLE_FANCY.get(), 1))
+                                .add(entry(TTItems.RING_APPRENTICE.get(), 1))
+                                .add(entry(TTItems.AMULET_VIS.get(), 1))
+                                .add(entry(TTItems.CURIO_ANCIENT.get(), 2)))
+                        .withPool(lorePool()));
+
+        output.accept(
+                TTLootTables.TREASURE_LIBRARY.location(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(EmptyLootItem.emptyItem().setWeight(LIBRARY_EMPTY_WEIGHT))
+                                .add(entry(TTItems.CURIO_KNOWLEDGE.get(), 3, 1.0F, 2.0F)))
+                        .withPool(lorePool()));
+
+        output.accept(
+                TTLootTables.TREASURE_SMITH.location(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(EmptyLootItem.emptyItem().setWeight(SMITH_EMPTY_WEIGHT))
+                                .add(entry(TTItems.QUICKSILVER.get(), 2, 1.0F, 3.0F))));
+
+        output.accept(
+                TTLootTables.LABYRINTH_KEY_ROOM.location(),
+                labyrinthReward(
+                        TTItems.LOOT_BAG_UNCOMMON.get(),
+                        ConstantValue.exactly(1.0F),
+                        TreasureLootPools.UNCOMMON,
+                        UniformGenerator.between(KEY_ROOM_POOL_MIN, KEY_ROOM_POOL_MAX),
+                        KEY_ROOM_CHEST_ROLLS,
+                        TTLootTables.TREASURE_UNCOMMON));
+        for (ResourceKey<LootTable> boss : java.util.List.of(
+                TTLootTables.LABYRINTH_WARDEN,
+                TTLootTables.LABYRINTH_GOLEM,
+                TTLootTables.LABYRINTH_CRIMSON_PORTAL,
+                TTLootTables.LABYRINTH_TAINT_SWARM,
+                TTLootTables.LABYRINTH_HIEROPHANT)) {
+            output.accept(
+                    boss.location(),
+                    labyrinthReward(
+                            TTItems.LOOT_BAG_RARE.get(),
+                            UniformGenerator.between(BOSS_BAGS_MIN, BOSS_BAGS_MAX),
+                            TreasureLootPools.RARE,
+                            UniformGenerator.between(BOSS_POOL_MIN, BOSS_POOL_MAX),
+                            BOSS_CHEST_ROLLS,
+                            TTLootTables.TREASURE_RARE));
+        }
+        output.accept(
+                TTLootTables.LABYRINTH_PRIMORDIAL_PEARL.location(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(TTItems.PRIMORDIAL_PEARL.get()))));
+
+        output.accept(
+                TTLootTables.LORE_BOOK.location(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(Items.WRITTEN_BOOK)
+                                        .apply(SetNbtFunction.setTag(loreBookTag())))));
+    }
+
+    /** 1.20.1 has no written-book loot functions, so the book contents are written as item NBT. */
+    private static CompoundTag loreBookTag() {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("title", LORE_TITLE);
+        tag.putString("author", LORE_AUTHOR);
+        ListTag pages = new ListTag();
+        for (int page = 1; page <= LoreBookTextEn.pageCount(); page++) {
+            pages.add(StringTag.valueOf(Component.Serializer.toJson(
+                    Component.translatable(LoreBookTextEn.pageKey(page)))));
+        }
+        tag.put("pages", pages);
+        return tag;
+    }
+
+    private LootTable.Builder labyrinthReward(
+            ItemLike bag,
+            NumberProvider bags,
+            int rarity,
+            NumberProvider treasureRolls,
+            float chestRolls,
+            ResourceKey<LootTable> chest) {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(bag).apply(SetItemCountFunction.setCount(bags))))
+                .withPool(TreasureLootPools.treasurePool(rarity, treasureRolls))
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(chestRolls))
+                        .add(LootTableReference.lootTableReference(chest.location())));
+    }
+
+    private static LootPool.Builder templatePool(ItemLike template, float chance) {
+        return LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1.0F))
+                .when(LootItemRandomChanceCondition.randomChance(chance))
+                .add(LootItem.lootTableItem(template));
+    }
+
+    private static LootPool.Builder lorePool() {
+        return LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1.0F))
+                .when(LootItemRandomChanceCondition.randomChance(LORE_CHANCE))
+                .add(LootTableReference.lootTableReference(TTLootTables.LORE_BOOK.location()));
+    }
+
+    private static LootPoolEntryContainer.Builder<?> entry(ItemLike item, int weight) {
+        return LootItem.lootTableItem(item).setWeight(weight);
+    }
+
+    private static LootPoolEntryContainer.Builder<?> entry(ItemLike item, int weight, float min, float max) {
+        return LootItem.lootTableItem(item)
+                .setWeight(weight)
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));
+    }
+
+    private LootTable.Builder bagTable(int rarity) {
+        return LootTable.lootTable()
+                .withPool(TreasureLootPools.treasurePool(
+                        rarity, UniformGenerator.between(BAG_MIN_ROLLS, BAG_MAX_ROLLS)));
+    }
+}

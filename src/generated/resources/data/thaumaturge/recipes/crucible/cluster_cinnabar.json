@@ -1,0 +1,39 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:not",
+          "value": {
+            "type": "forge:tag_empty",
+            "tag": "forge:raw_materials/cinnabar"
+          }
+        }
+      ],
+      "recipe": {
+        "type": "thaumaturge:crucible",
+        "aspects": [
+          {
+            "amount": 5,
+            "aspect": "thaumaturge:metallum"
+          },
+          {
+            "amount": 5,
+            "aspect": "thaumaturge:ordo"
+          }
+        ],
+        "catalyst": {
+          "tag": "forge:raw_materials/cinnabar"
+        },
+        "research": {
+          "entry": "thaumaturge:metal_purification"
+        },
+        "result": {
+          "Count": 1,
+          "id": "thaumaturge:cluster_cinnabar"
+        }
+      }
+    }
+  ]
+}

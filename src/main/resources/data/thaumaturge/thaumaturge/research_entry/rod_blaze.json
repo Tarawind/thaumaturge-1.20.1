@@ -1,0 +1,47 @@
+{
+  "category": "thaumaturge:auromancy",
+  "name": "research.thaumaturge.rod_blaze.title",
+  "parents": [
+    "thaumaturge:rod_greatwood",
+    "thaumaturge:infusion",
+    "thaumaturge:crystal_farmer"
+  ],
+  "column": -5,
+  "row": -7,
+  "icons": [
+    "thaumaturge:wand_rod_blaze"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturge.rod_blaze.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturge.rod_blaze.stage_0",
+      "recipes": [
+        "thaumaturge:infusion/wand_rod_blaze"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

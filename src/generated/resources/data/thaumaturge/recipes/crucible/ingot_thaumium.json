@@ -1,0 +1,24 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "amount": 5,
+      "aspect": "thaumaturge:praecantatio"
+    },
+    {
+      "amount": 5,
+      "aspect": "thaumaturge:terra"
+    }
+  ],
+  "catalyst": {
+    "tag": "forge:ingots/iron"
+  },
+  "research": {
+    "entry": "thaumaturge:metallurgy",
+    "stage": 1
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:ingot_thaumium"
+  }
+}

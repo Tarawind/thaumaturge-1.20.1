@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "#forge:ores/tin",
+      "required": false
+    },
+    {
+      "id": "#forge:ores/lead",
+      "required": false
+    },
+    "#forge:ores/iron",
+    "#forge:ores/coal",
+    "#forge:ores/copper",
+    "#forge:ores/lapis",
+    "#forge:ores/redstone",
+    "#forge:ores/quartz",
+    "#forge:raw_materials/iron",
+    "#forge:raw_materials/copper"
+  ]
+}

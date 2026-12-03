@@ -1,0 +1,38 @@
+{
+  "effect": {
+    "type": "thaumaturge:harm",
+    "effects": [
+      {
+        "Ambient": 0,
+        "Amplifier": 0,
+        "CurativeItems": [
+          {
+            "Count": 1,
+            "id": "minecraft:milk_bucket"
+          }
+        ],
+        "Duration": 120,
+        "Id": 35,
+        "ShowIcon": 1,
+        "ShowParticles": 1,
+        "forge:id": "thaumaturge:flux_taint"
+      },
+      {
+        "Ambient": 1,
+        "Amplifier": 0,
+        "CurativeItems": [
+          {
+            "Count": 1,
+            "id": "minecraft:milk_bucket"
+          }
+        ],
+        "Duration": 2400,
+        "Id": 0,
+        "ShowIcon": 1,
+        "ShowParticles": 1,
+        "forge:id": "thaumaturge:vis_exhaust"
+      }
+    ]
+  },
+  "weight": 2
+}

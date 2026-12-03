@@ -1,0 +1,25 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "C": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "tag": "forge:string"
+    }
+  },
+  "pattern": [
+    " S ",
+    "SCS",
+    " S "
+  ],
+  "research": {
+    "entry": "thaumaturge:unlock_infusion"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:fabric"
+  },
+  "vis": 5
+}

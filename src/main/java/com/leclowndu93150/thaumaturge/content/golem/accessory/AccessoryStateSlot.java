@@ -1,0 +1,87 @@
+package com.leclowndu93150.thaumaturge.content.golem.accessory;
+
+import com.leclowndu93150.thaumaturge.api.golems.accessory.GolemAccessory;
+import com.leclowndu93150.thaumaturge.api.golems.accessory.GolemAccessoryBehavior;
+import com.leclowndu93150.thaumaturge.api.golems.accessory.GolemAccessoryContext;
+import com.leclowndu93150.thaumaturge.serialization.TTNbt;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.UnaryOperator;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import com.leclowndu93150.thaumaturge.port.RegistryFriendlyByteBuf;
+import com.leclowndu93150.thaumaturge.port.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+
+public record AccessoryStateSlot<S>(GolemAccessory accessory, GolemAccessoryBehavior<S> behavior, S state) {
+
+    public AccessoryStateSlot {
+        Objects.requireNonNull(state, "state");
+    }
+
+    public static <S> AccessoryStateSlot<S> attached(
+            GolemAccessoryContext context, GolemAccessoryBehavior<S> behavior, ItemStack attachedStack) {
+        return new AccessoryStateSlot<>(
+                context.accessory(), behavior, behavior.onAttach(context, behavior.initialState(), attachedStack));
+    }
+
+    public static <S> AccessoryStateSlot<S> load(
+            GolemAccessory accessory,
+            GolemAccessoryBehavior<S> behavior,
+            CompoundTag input,
+            HolderLookup.Provider registries) {
+        return new AccessoryStateSlot<>(
+                accessory,
+                behavior,
+                TTNbt.read(input, accessory.id().toString(), behavior.stateCodec(), registries)
+                        .orElseGet(behavior::initialState));
+    }
+
+    public static <S> AccessoryStateSlot<S> decode(
+            GolemAccessory accessory, GolemAccessoryBehavior<S> behavior, RegistryFriendlyByteBuf buf) {
+        return new AccessoryStateSlot<>(accessory, behavior, syncCodec(behavior).decode(buf));
+    }
+
+    public AccessoryStateSlot<S> tick(GolemAccessoryContext context) {
+        return with(behavior.serverTick(context, state));
+    }
+
+    public void remove(GolemAccessoryContext context, ItemStack returnedStack) {
+        behavior.onRemove(context, state, returnedStack);
+    }
+
+    public void save(CompoundTag output, HolderLookup.Provider registries) {
+        TTNbt.store(output, accessory.id().toString(), behavior.stateCodec(), registries, state);
+    }
+
+    public boolean synced() {
+        return behavior.syncCodec() != null;
+    }
+
+    public void encode(RegistryFriendlyByteBuf buf) {
+        syncCodec(behavior).encode(buf, state);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> Optional<T> stateFor(GolemAccessoryBehavior<T> key) {
+        return key == behavior ? Optional.of((T) state) : Optional.empty();
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> AccessoryStateSlot<S> updated(GolemAccessoryBehavior<T> key, UnaryOperator<T> update) {
+        return key == behavior ? with((S) update.apply((T) state)) : this;
+    }
+
+    private AccessoryStateSlot<S> with(S next) {
+        Objects.requireNonNull(next, "accessory state");
+        return next.equals(state) ? this : new AccessoryStateSlot<>(accessory, behavior, next);
+    }
+
+    private static <S> StreamCodec<RegistryFriendlyByteBuf, S> syncCodec(GolemAccessoryBehavior<S> behavior) {
+        StreamCodec<RegistryFriendlyByteBuf, S> codec = behavior.syncCodec();
+        if (codec == null) {
+            throw new IllegalStateException("Golem accessory behaviour has no sync codec");
+        }
+        return codec;
+    }
+}

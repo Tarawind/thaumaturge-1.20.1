@@ -1,0 +1,31 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "A": {
+      "tag": "forge:gems/amethyst"
+    },
+    "G": {
+      "tag": "forge:ingots/gold"
+    },
+    "N": {
+      "tag": "thaumaturge:nitors"
+    },
+    "S": {
+      "item": "thaumaturge:stone_arcane"
+    }
+  },
+  "pattern": [
+    " A ",
+    "GNG",
+    " S "
+  ],
+  "research": {
+    "entry": "thaumaturge:vis_relay"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:vis_relay"
+  },
+  "vis": 96
+}

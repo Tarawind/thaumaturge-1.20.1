@@ -1,0 +1,30 @@
+package com.leclowndu93150.thaumaturge.registry;
+
+import com.leclowndu93150.thaumaturge.TTIds;
+import com.leclowndu93150.thaumaturge.content.golem.GolemProperties;
+import com.leclowndu93150.thaumaturge.content.golem.accessory.GolemAccessoryStates;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
+import com.leclowndu93150.thaumaturge.port.NeoForgeRegistries;
+
+public final class TTEntityDataSerializers {
+    public static final DeferredRegister<EntityDataSerializer<?>> SERIALIZERS =
+            DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, TTIds.MODID);
+
+    public static final RegistryObject<EntityDataSerializer<GolemProperties>>
+            GOLEM_PROPERTIES = SERIALIZERS.register(
+                    "golem_properties", () -> com.leclowndu93150.thaumaturge.port.PortDataSerializers.forValueType(GolemProperties.STREAM_CODEC));
+
+    public static final RegistryObject<EntityDataSerializer<GolemAccessoryStates>>
+            GOLEM_ACCESSORY_STATES = SERIALIZERS.register(
+                    "golem_accessory_states",
+                    () -> com.leclowndu93150.thaumaturge.port.PortDataSerializers.forValueType(GolemAccessoryStates.STREAM_CODEC));
+
+    private TTEntityDataSerializers() {}
+
+    public static void register(IEventBus modBus) {
+        SERIALIZERS.register(modBus);
+    }
+}

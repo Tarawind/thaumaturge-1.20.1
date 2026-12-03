@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": {
+      "tag": "forge:stone"
+    },
+    "V": {
+      "item": "thaumaturge:essentia_crystal"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "SVS",
+    "SSS"
+  ],
+  "result": {
+    "count": 8,
+    "item": "thaumaturge:stone_arcane"
+  },
+  "show_notification": true
+}

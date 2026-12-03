@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "thaumaturge:item/cloth_chest_thaumaturge_brass_trim",
+      "predicate": {
+        "minecraft:trim_type": 0.031
+      }
+    },
+    {
+      "model": "thaumaturge:item/cloth_chest_thaumaturge_thaumium_trim",
+      "predicate": {
+        "minecraft:trim_type": 0.032
+      }
+    },
+    {
+      "model": "thaumaturge:item/cloth_chest_thaumaturge_void_metal_trim",
+      "predicate": {
+        "minecraft:trim_type": 0.033
+      }
+    },
+    {
+      "model": "thaumaturge:item/cloth_chest_thaumaturge_essentia_crystal_trim",
+      "predicate": {
+        "minecraft:trim_type": 0.034
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "thaumaturge:item/cloth_chest",
+    "layer1": "thaumaturge:item/cloth_chest_over"
+  }
+}

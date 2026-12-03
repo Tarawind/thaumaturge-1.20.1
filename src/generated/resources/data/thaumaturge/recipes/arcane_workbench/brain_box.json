@@ -1,0 +1,35 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:terra"
+    },
+    {
+      "aspect": "thaumaturge:ordo"
+    }
+  ],
+  "key": {
+    "A": {
+      "tag": "forge:gems/amber"
+    },
+    "B": {
+      "item": "thaumaturge:mind_clockwork"
+    },
+    "I": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "IAI",
+    "ABA",
+    "IAI"
+  ],
+  "research": {
+    "entry": "thaumaturge:thaumatorium"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:brain_box"
+  },
+  "vis": 50
+}

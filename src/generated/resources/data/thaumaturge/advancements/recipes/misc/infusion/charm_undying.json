@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:totem_of_undying"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "thaumaturge:infusion/charm_undying"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe"
+    ],
+    [
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "thaumaturge:infusion/charm_undying"
+    ]
+  },
+  "sends_telemetry_event": true
+}

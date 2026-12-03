@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "thaumaturge:shimmerleaf"
+    }
+  ],
+  "result": {
+    "item": "thaumaturge:quicksilver"
+  }
+}

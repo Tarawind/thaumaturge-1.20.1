@@ -1,0 +1,18 @@
+{
+  "complexity": 2,
+  "entity": [
+    {
+      "type": "thaumaturge:mob_effect",
+      "amplifier": 4.0,
+      "effect": "minecraft:slowness",
+      "max_amplifier": 6,
+      "per_duration": 10.0
+    }
+  ],
+  "fx": "thaumaturge:ward",
+  "research": {
+    "entry": "thaumaturge:focus_mine"
+  },
+  "sound": "minecraft:block.chain.place",
+  "vis": 0.2
+}

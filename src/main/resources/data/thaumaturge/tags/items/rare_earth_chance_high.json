@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#forge:ores/netherite_scrap",
+    "#forge:ores/diamond",
+    "#forge:ores/emerald",
+    "#forge:ores/cinnabar",
+    "#forge:raw_materials/cinnabar",
+    "#forge:ores/amber"
+  ]
+}

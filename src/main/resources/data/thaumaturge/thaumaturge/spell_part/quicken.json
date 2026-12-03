@@ -1,0 +1,21 @@
+{
+  "aspect": "thaumaturge:motus",
+  "behavior": {
+    "type": "thaumaturge:stat",
+    "changes": [
+      {
+        "base": 1.5,
+        "operation": "multiply",
+        "stat": "thaumaturge:speed"
+      }
+    ]
+  },
+  "color": 5929108,
+  "complexity": 2,
+  "cooldown_multiplier": 0.5,
+  "icon": "thaumaturge:textures/foci/quicken.png",
+  "max_per_spell": 1,
+  "research": {
+    "entry": "thaumaturge:focus_amplify"
+  }
+}

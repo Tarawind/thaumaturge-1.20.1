@@ -1,0 +1,38 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer"
+    },
+    {
+      "aspect": "thaumaturge:ordo"
+    }
+  ],
+  "key": {
+    "D": {
+      "tag": "forge:gems/diamond"
+    },
+    "I": {
+      "tag": "forge:ingots/gold"
+    },
+    "R": {
+      "item": "thaumaturge:vis_resonator"
+    },
+    "S": {
+      "tag": "forge:stone"
+    }
+  },
+  "pattern": [
+    " R ",
+    "DID",
+    "SSS"
+  ],
+  "research": {
+    "entry": "thaumaturge:recharge_pedestal"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:recharge_pedestal"
+  },
+  "vis": 100
+}

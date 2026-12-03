@@ -1,0 +1,20 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "amount": 5,
+      "aspect": "thaumaturge:vinculum"
+    }
+  ],
+  "catalyst": {
+    "tag": "forge:string"
+  },
+  "research": {
+    "entry": "thaumaturge:hedge_alchemy",
+    "stage": 2
+  },
+  "result": {
+    "Count": 1,
+    "id": "minecraft:cobweb"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 10,
+      "aspect": "thaumaturge:vitium"
+    },
+    {
+      "amount": 10,
+      "aspect": "thaumaturge:vitreus"
+    },
+    {
+      "amount": 5,
+      "aspect": "thaumaturge:vinculum"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:essentia_crystal"
+  },
+  "components": [
+    {
+      "tag": "forge:seeds/wheat"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
+  ],
+  "instability": 4,
+  "research": {
+    "entry": "thaumaturge:crystal_farmer"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:crystal_vitium"
+  }
+}

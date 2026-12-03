@@ -1,0 +1,16 @@
+{
+  "aspect": "thaumaturge:potentia",
+  "behavior": {
+    "type": "thaumaturge:ray",
+    "linger": 1,
+    "range": 16.0,
+    "width": 0.66
+  },
+  "color": 15258266,
+  "complexity": 5,
+  "icon": "thaumaturge:textures/foci/bolt.png",
+  "research": {
+    "entry": "thaumaturge:focus_bolt"
+  },
+  "sound": "thaumaturge:zap"
+}

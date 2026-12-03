@@ -1,0 +1,48 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 50,
+      "aspect": "thaumaturge:auram"
+    },
+    {
+      "amount": 100,
+      "aspect": "thaumaturge:potentia"
+    },
+    {
+      "amount": 50,
+      "aspect": "thaumaturge:vacuos"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:amulet_mundane"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:vis_resonator"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    }
+  ],
+  "instability": 6,
+  "research": {
+    "entry": "thaumaturge:vis_amulet"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:amulet_vis_crafted"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stone_eldritch_tile": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "thaumaturge:stone_eldritch_tile"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "thaumaturge:stairs_eldritch_tile"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_stone_eldritch_tile",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "thaumaturge:stairs_eldritch_tile"
+    ]
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,13 @@
+{
+  "aspect": "thaumaturge:alienis",
+  "behavior": {
+    "type": "thaumaturge:blink"
+  },
+  "complexity": 7,
+  "fx": "thaumaturge:rift",
+  "icon": "thaumaturge:textures/foci/blink.png",
+  "max_per_spell": 1,
+  "research": {
+    "entry": "thaumaturge:focus_blink"
+  }
+}

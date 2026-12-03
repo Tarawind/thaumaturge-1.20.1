@@ -1,0 +1,21 @@
+{
+  "aspect": "thaumaturge:victus",
+  "behavior": {
+    "type": "thaumaturge:aspect_strike"
+  },
+  "complexity": 3,
+  "fx": "thaumaturge:heal",
+  "icon": "thaumaturge:textures/foci/heal.png",
+  "research": {
+    "entry": "thaumaturge:focus_heal"
+  },
+  "settings": [
+    {
+      "complexity": 3.0,
+      "default": 1,
+      "key": "power",
+      "max": 5,
+      "min": 1
+    }
+  ]
+}

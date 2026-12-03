@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:gems/diamond"
+    },
+    "N": {
+      "tag": "forge:nuggets/gold"
+    }
+  },
+  "pattern": [
+    "NGN",
+    "N N",
+    "NNN"
+  ],
+  "result": {
+    "item": "thaumaturge:ring_fancy"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,7 @@
+{
+  "asset_id": "thaumaturge:occult",
+  "description": {
+    "translate": "trim_pattern.thaumaturge.occult"
+  },
+  "template_item": "thaumaturge:occult_armor_trim_smithing_template"
+}

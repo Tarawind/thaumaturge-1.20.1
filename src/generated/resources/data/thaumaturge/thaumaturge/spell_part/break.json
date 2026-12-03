@@ -1,0 +1,22 @@
+{
+  "aspect": "thaumaturge:perditio",
+  "behavior": {
+    "type": "thaumaturge:break"
+  },
+  "complexity": 3,
+  "fx": "thaumaturge:crack",
+  "icon": "thaumaturge:textures/foci/break.png",
+  "research": {
+    "entry": "thaumaturge:focus_break"
+  },
+  "settings": [
+    {
+      "complexity": 3.0,
+      "default": 1,
+      "key": "power",
+      "max": 5,
+      "min": 1
+    }
+  ],
+  "sound": "minecraft:block.end_gateway.spawn"
+}

@@ -1,0 +1,203 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+version = '1.1.20-1.20.1'
+group = 'com.leclowndu93150'
+base { archivesName = 'thaumaturge' }
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+
+// The debug tooling - self test, persistence check, codec round trip, UI tour, raycast overlay and their preview
+// commands - is development-only, so it lives in its own source set and never enters the release jar. Main code never
+// names a debug class: the tooling registers itself into a main-side tap when it is present.
+sourceSets {
+    debug {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'debug'
+            mods { thaumaturge { source sourceSets.main; source sourceSets.debug } }
+        }
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'debug'
+            mods { thaumaturge { source sourceSets.main; source sourceSets.debug } }
+        }
+        data {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'debug'
+            args '--mod', 'thaumaturge',
+                 '--server',
+                 '--client',
+                 '--output', file('src/generated/resources/'),
+                 '--existing', file('src/main/resources/')
+            mods { thaumaturge { source sourceSets.main } }
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.theillusivec4.top/' }
+    maven { url = 'https://maven.blamejared.com/' }
+    maven { url = 'https://api.modrinth.com/maven' }
+    mavenCentral()
+    maven { url = 'https://maven.bawnorton.com/releases' }
+}
+
+mixin {
+    add sourceSets.main, 'thaumaturge.refmap.json'
+    config 'thaumaturge.mixins.json'
+}
+
+dependencies {
+    implementation 'io.github.llamalad7:mixinextras-forge:0.4.1'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1')
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
+
+    compileOnly fg.deobf('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api')
+    // The debug harness proves both integrations from inside a running client, so its source set needs their APIs.
+    debugCompileOnly fg.deobf('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api')
+    debugCompileOnly fg.deobf('mezz.jei:jei-1.20.1-forge-api:15.2.0.27')
+    debugCompileOnly fg.deobf('mezz.jei:jei-1.20.1-common-api:15.2.0.27')
+    // Optional integration: the release jar boots without JEI and only registers when JEI is installed.
+    compileOnly fg.deobf('mezz.jei:jei-1.20.1-forge-api:15.2.0.27')
+    compileOnly fg.deobf('mezz.jei:jei-1.20.1-common-api:15.2.0.27')
+    compileOnly fg.deobf('maven.modrinth:jade:11.13.3+forge')
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+
+    // The upstream 1.21 project ships 346 JUnit 5 tests; they come across unchanged where the API allows it.
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mockito:mockito-core:5.15.2'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
+    // Minecraft and the mod's own classes are not on the test classpath by default.
+    testImplementation files(sourceSets.main.compileClasspath, sourceSets.main.output)
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    // The ported tests read recipes and other data straight out of main's resources.
+    systemProperty 'thaumaturge.testResourceRoot', file('src/main/resources').absolutePath
+    testLogging { events 'failed' }
+    // Tests that cannot run without a mod-loaded JVM, listed one per line with the reason above them. Delete a line
+    // when the reason disappears; a line that no longer matches anything is harmless but should be pruned.
+    def excluded = file('src/test/excluded-tests.txt')
+    inputs.file(excluded)
+    filter {
+        if (excluded.exists()) {
+            excluded.eachLine { line ->
+                def trimmed = line.trim()
+                if (trimmed && !trimmed.startsWith('#')) {
+                    excludeTestsMatching trimmed
+                }
+            }
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '100000'])
+}
+
+// javac accepts a method that reuses an inherited method name with a 1.21 signature: it becomes a new method and
+// nothing ever calls it, which is how the Thaumonomicon shipped with an empty screen. The compiler cannot see the
+// mistake, so the check reads the compiled classes and their real supertype closure, exactly as the JVM resolves them.
+def hookClasses = [layout.buildDirectory.dir('classes/java/main'), layout.buildDirectory.dir('classes/java/debug')]
+def hookClasspathFile = layout.buildDirectory.file('tmp/hook-classpath.txt')
+def writeHookClasspath = tasks.register('writeHookClasspath') {
+    def output = hookClasspathFile
+    def classpath = configurations.compileClasspath
+    inputs.files(classpath)
+    outputs.file(output)
+    doLast {
+        File file = output.get().asFile
+        file.parentFile.mkdirs()
+        file.text = classpath.files.collect { it.absolutePath }.join('\n')
+    }
+}
+
+def verifyHookOverrides = tasks.register('verifyHookOverrides', Exec) {
+    group = 'verification'
+    description = 'Fails when a method reuses an inherited method name with a different signature (a 1.21 hook).'
+    // Both source sets: the debug tooling overrides client hooks too, and a dead one there is just as silent. The two
+    // directories are scanned as one tree so a call from either side counts as a caller.
+    dependsOn tasks.named('classes'), tasks.named('compileDebugJava'), writeHookClasspath
+    def report = layout.buildDirectory.file('reports/hook-overrides.txt')
+    hookClasses.each { inputs.dir(it) }
+    // The checker is an input too: editing it must re-run the gate instead of leaving an old verdict in place.
+    inputs.file("$projectDir/tools/check_hook_overrides.py")
+    outputs.file(report)
+    doFirst { report.get().asFile.parentFile.mkdirs() }
+    commandLine(['python', "$projectDir/tools/check_hook_overrides.py".toString(),
+                 '--classpath-file', hookClasspathFile.get().asFile.absolutePath.toString(),
+                 '--report', report.get().asFile.absolutePath.toString()]
+            + hookClasses.collectMany { ['--classes', it.get().asFile.absolutePath.toString()] })
+}
+
+// A hook that overrides nothing must not compile again, so the check rides on compilation as well as on check.
+tasks.named('compileJava') { finalizedBy verifyHookOverrides }
+tasks.named('compileDebugJava') { finalizedBy verifyHookOverrides }
+tasks.named('check') { dependsOn verifyHookOverrides }
+
+// Two artifacts from the one task ForgeGradle remaps: a plain build produces the jar that ships, a debug build
+// (-Pdebug) produces the development jar the harnesses drive. A second Jar task would skip reobfJar and ship classes
+// still named after the development mappings, which fails at mod construction with NoSuchMethodError.
+tasks.named('jar', Jar) {
+    if (project.hasProperty('debug')) {
+        archiveClassifier = 'debug'
+        from sourceSets.debug.output
+    } else {
+        exclude 'com/leclowndu93150/thaumaturge/debug/**'
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    // One owner for the version: 1.1.10-1.20.1 becomes the 1.1.10 that mods.toml reports.
+    var replaceProperties = [mod_version: project.version.toString().split('-')[0]]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml']) { expand replaceProperties }
+    // The upstream license requires these notices to travel with every binary.
+    from('LICENSE') { into 'META-INF' }
+    from('CREDITS.md') { into 'META-INF' }
+}
+
+// A distributable jar must carry the upstream licence and credits. This guard runs after ForgeGradle's remap and
+// checks both the release/debug jars in build/libs and the remap output directly, so a later resource change cannot
+// silently produce a jar that is missing either notice.
+def verifyLicensePackaging = tasks.register('verifyLicensePackaging') {
+    group = 'verification'
+    description = 'Fails when a built jar is missing META-INF/LICENSE or META-INF/CREDITS.md.'
+    def libsDir = layout.buildDirectory.dir('libs').get().asFile
+    def reobfOutput = layout.buildDirectory.file('reobfJar/output.jar').get().asFile
+    dependsOn tasks.named('reobfJar')
+    outputs.upToDateWhen { false }
+    doLast {
+        def jars = fileTree(libsDir) { include '*.jar' }.files.findAll { it.exists() }
+        if (reobfOutput.exists()) jars += reobfOutput
+        jars = jars.unique()
+        if (jars.isEmpty()) {
+            throw new GradleException('verifyLicensePackaging found no distribution jar')
+        }
+        jars.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                ['META-INF/LICENSE', 'META-INF/CREDITS.md'].each { entry ->
+                    if (zip.getEntry(entry) == null) {
+                        throw new GradleException("${jar.name} is missing ${entry}; refusing a distribution jar")
+                    }
+                }
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn verifyLicensePackaging }

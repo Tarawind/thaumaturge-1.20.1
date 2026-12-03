@@ -1,0 +1,7 @@
+// 1.20.1	2026-11-27T21:06:01.885921	Global Loot Modifiers : thaumaturge
+f24b32953784d1f2ac5a08bdf6bbe3c2a7eefad2 data/forge/loot_modifiers/global_loot_modifiers.json
+9deef2d0a9bafb025ffeb82bd991550695d3f01a data/thaumaturge/loot_modifiers/library_knowledge.json
+559d6505cde7371c6e2a16343be649a9c2be1513 data/thaumaturge/loot_modifiers/treasure_common.json
+576fd2b0f0b7560d67ec14b5154ae76dd5102433 data/thaumaturge/loot_modifiers/treasure_rare.json
+49063b942a1dc948e78e50ab2f84cee6e1148a00 data/thaumaturge/loot_modifiers/treasure_uncommon.json
+8229f37df0e6b52f73f1b9529520ce0ccb13cd0b data/thaumaturge/loot_modifiers/village_smith_quicksilver.json

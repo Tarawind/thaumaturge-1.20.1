@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:loot_table",
+              "conditions": [
+                {
+                  "condition": "thaumaturge:random_chance_by_difficulty",
+                  "default": 0.01,
+                  "values": {
+                    "hard": 0.05
+                  }
+                }
+              ],
+              "name": "thaumaturge:equipment/knight_kit_special"
+            },
+            {
+              "type": "minecraft:loot_table",
+              "name": "thaumaturge:equipment/knight_kit_iron"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "thaumaturge:equipment/knight_arms"
+}

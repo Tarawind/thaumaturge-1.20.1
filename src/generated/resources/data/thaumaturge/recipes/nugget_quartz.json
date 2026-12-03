@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "forge:gems/quartz"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "thaumaturge:nugget_quartz"
+  }
+}

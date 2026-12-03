@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "amount": 50,
+      "aspect": "thaumaturge:aer"
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:ring_mundane"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "tag": "forge:feathers"
+    }
+  ],
+  "instability": 1,
+  "research": {
+    "entry": "thaumaturge:cloud_ring"
+  },
+  "result": {
+    "Count": 1,
+    "id": "thaumaturge:cloud_ring"
+  }
+}
