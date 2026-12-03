@@ -12,8 +12,9 @@ The author, Leclowndu93150, gave written permission for GitHub hosting of this 1
 > — Leclowndu93150, Discord, screenshot: [`docs/permission-discord.png`](docs/permission-discord.png)
 
 The screenshot was captured on 2026-12-03; Discord shows the message as "Yesterday at 2:38 PM", so it was sent on
-2026-12-02. The account in the screenshot, `Leclowndu93150`, is the Author named in `LICENSE` section 1.2, and the
-message addresses this 1.20.1 backport.
+2026-12-02. The account in the screenshot, `Leclowndu93150`, is the Author named in `LICENSE` section 1.2. The
+screenshot captures the author's reply in a conversation about this backport; the preceding question is not part of
+the capture.
 
 ## What this permission covers
 
