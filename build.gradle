@@ -134,8 +134,12 @@ def findPythonExecutable = {
     ['python3', 'python'].find { candidate ->
         try {
             def probe = new ProcessBuilder(candidate, '--version').redirectErrorStream(true).start()
+            if (!probe.waitFor(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                probe.destroyForcibly()
+                return false
+            }
             def version = probe.inputStream.getText('UTF-8').trim()
-            probe.waitFor() == 0 && version.startsWith('Python 3')
+            probe.exitValue() == 0 && version.startsWith('Python 3')
         } catch (IOException ignored) {
             false
         }
