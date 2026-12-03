@@ -1,6 +1,6 @@
 # Thaumaturge 1.20.1 - version reference
 
-Bump the version in `port1201/build.gradle` (`version` and `mod_version`) for every significant change, rebuild the
+Bump the version in `build.gradle` (`version` and `mod_version`) for every significant change, rebuild the
 release jar and add an entry here. The current jar is `thaumaturge-1.1.20-1.20.1.jar`, built against Forge 47.4.10.
 
 ## 1.1.20 - 2026-12-03
@@ -23,6 +23,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.20-1.20.1
   `TextureManager` cannot run in the unit-test JVM (its close path asks `Minecraft.getInstance()`), so the manager
   interactions are mocked and the release-before-register order is pinned explicitly. The listener still runs the
   same steps in the same order, so there is no behaviour change.
+- Published on GitHub under the author's written permission (see `PERMISSION.md`). The 1.1.14 licensing hold is lifted
+  for this repository only: CurseForge, Modrinth and other distribution platforms remain prohibited.
 - Full build: 549 tests, 0 failures, 0 errors, 0 skipped.
 
 ## 1.1.19 - 2026-12-03

@@ -127,6 +127,20 @@ def writeHookClasspath = tasks.register('writeHookClasspath') {
     }
 }
 
+// The checker is a Python 3 script. Resolve the interpreter instead of assuming `python`, because a Unix install
+// usually only provides `python3`; failing by name is better than Gradle's opaque "cannot start process 'python'".
+def findPythonExecutable = {
+    ['python3', 'python'].find { candidate ->
+        try {
+            def probe = new ProcessBuilder(candidate, '--version').redirectErrorStream(true).start()
+            probe.inputStream.close()
+            probe.waitFor() == 0
+        } catch (IOException ignored) {
+            false
+        }
+    }
+}
+
 def verifyHookOverrides = tasks.register('verifyHookOverrides', Exec) {
     group = 'verification'
     description = 'Fails when a method reuses an inherited method name with a different signature (a 1.21 hook).'
@@ -138,11 +152,17 @@ def verifyHookOverrides = tasks.register('verifyHookOverrides', Exec) {
     // The checker is an input too: editing it must re-run the gate instead of leaving an old verdict in place.
     inputs.file("$projectDir/tools/check_hook_overrides.py")
     outputs.file(report)
-    doFirst { report.get().asFile.parentFile.mkdirs() }
-    commandLine(['python', "$projectDir/tools/check_hook_overrides.py".toString(),
-                 '--classpath-file', hookClasspathFile.get().asFile.absolutePath.toString(),
-                 '--report', report.get().asFile.absolutePath.toString()]
-            + hookClasses.collectMany { ['--classes', it.get().asFile.absolutePath.toString()] })
+    doFirst {
+        report.get().asFile.parentFile.mkdirs()
+        def interpreter = findPythonExecutable()
+        if (interpreter == null) {
+            throw new GradleException('verifyHookOverrides needs Python 3 on PATH: neither "python3" nor "python" could be started')
+        }
+        commandLine([interpreter, "$projectDir/tools/check_hook_overrides.py".toString(),
+                     '--classpath-file', hookClasspathFile.get().asFile.absolutePath.toString(),
+                     '--report', report.get().asFile.absolutePath.toString()]
+                + hookClasses.collectMany { ['--classes', it.get().asFile.absolutePath.toString()] })
+    }
 }
 
 // A hook that overrides nothing must not compile again, so the check rides on compilation as well as on check.

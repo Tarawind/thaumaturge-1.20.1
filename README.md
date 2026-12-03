@@ -11,6 +11,7 @@ Distribution limits are explained below and are not optional.
 | Minecraft | 1.20.1 |
 | Forge | 47.4.x (built against 47.4.10) |
 | Java | 17 |
+| Python | 3.x — runs the `verifyHookOverrides` checker during `build` |
 | Mod id | `thaumaturge` |
 | Version | 1.1.20 |
 | Curios | optional, 5.14.x — enables the curio slot items (goggles, curiosity band, hover harness) |
@@ -89,7 +90,8 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 
 ## Building
 
-Java 17 is required. ForgeGradle downloads the Minecraft/Forge artifacts on the first build. On Windows, enable
+Java 17 and Python 3 are required. ForgeGradle downloads the Minecraft/Forge artifacts on the first build. The build
+accepts either `python3` or `python` and fails with a named message if neither is on `PATH`. On Windows, enable
 `git config --global core.longpaths true` before cloning: a few generated advancement paths are longer than the legacy
 260-character limit.
 
