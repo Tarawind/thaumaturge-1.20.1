@@ -4,7 +4,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
-version = '1.1.20-1.20.1'
+version = '1.1.21-1.20.1'
 group = 'com.leclowndu93150'
 base { archivesName = 'thaumaturge' }
 

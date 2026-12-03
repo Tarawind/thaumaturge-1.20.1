@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -248,9 +249,16 @@ public final class ScanningManager {
         }
         ItemStack stack = state.getCloneItemStack(hit, player.level(), pos, player);
         FluidState fluid = state.getFluidState();
-        return stack.isEmpty() && !fluid.isEmpty()
-                ? new ItemStack(fluid.getType().getBucket())
-                : stack;
+        if (stack.isEmpty() && !fluid.isEmpty()) {
+            // Our bucketless fluids answer AIR, which makes an empty stack; scanning one yields no item form. A
+            // third-party fluid can still answer null, and both are treated the same way here.
+            Item bucket = fluid.getType().getBucket();
+            ItemStack bucketStack = bucket == null ? ItemStack.EMPTY : new ItemStack(bucket);
+            if (!bucketStack.isEmpty()) {
+                return bucketStack;
+            }
+        }
+        return stack;
     }
 
     /**

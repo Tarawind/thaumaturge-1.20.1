@@ -13,7 +13,7 @@ Distribution limits are explained below and are not optional.
 | Java | 17 |
 | Python | 3.x — runs the `verifyHookOverrides` checker during `build` |
 | Mod id | `thaumaturge` |
-| Version | 1.1.20 |
+| Version | 1.1.21 |
 | Curios | optional, 5.14.x — enables the curio slot items (goggles, curiosity band, hover harness) |
 | JEI | optional — nine recipe categories register when it is installed |
 | Jade | optional |
@@ -98,7 +98,7 @@ accepts either `python3` or `python` and fails with a named message if neither i
 ```bash
 export JAVA_HOME=/path/to/jdk-17
 ./gradlew build
-# release jar: build/libs/thaumaturge-1.1.20-1.20.1.jar
+# release jar: build/libs/thaumaturge-1.1.21-1.20.1.jar
 ```
 
 The release jar never contains the debug tooling. A development jar with the in-game harness is built separately and
@@ -106,7 +106,7 @@ must not be distributed:
 
 ```bash
 ./gradlew build -Pdebug
-# build/libs/thaumaturge-1.1.20-1.20.1-debug.jar
+# build/libs/thaumaturge-1.1.21-1.20.1-debug.jar
 ```
 
 `./gradlew runClient` and `./gradlew runServer` start a development client/server in `run/`.
@@ -121,7 +121,7 @@ Data generation writes to `src/generated/resources` and does not overwrite what 
 
 ## Tests
 
-`./gradlew build` runs the JUnit suite (549 tests), the `verifyHookOverrides` static check for dead 1.21 hook
+`./gradlew build` runs the JUnit suite (553 tests), the `verifyHookOverrides` static check for dead 1.21 hook
 overrides, and `verifyLicensePackaging`. Tests that need a mod-loaded JVM are listed with their reason in
 `src/test/excluded-tests.txt` and are excluded one line at a time.
 

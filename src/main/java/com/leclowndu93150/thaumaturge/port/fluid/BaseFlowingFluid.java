@@ -2,6 +2,7 @@ package com.leclowndu93150.thaumaturge.port.fluid;
 
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -16,6 +17,11 @@ import net.minecraftforge.fluids.FluidType;
  * <p>Runtime note: 1.20.1 has no per-fluid block/bucket registration, so {@link Properties#block} and
  * {@link Properties#bucket} are recorded but never consulted by vanilla — the bucket and block are
  * ordinary registry entries here.
+ *
+ * <p>A fluid with no bucket answers {@link Items#AIR}, the way Forge's {@code ForgeFlowingFluid#getBucket}
+ * does. Other mods treat that answer as a bucket item without checking it: Thermal's fluid encapsulator
+ * runs {@code new ItemStack(still.getBucket())} over every flowing fluid, so a null here throws out of
+ * {@code BottlerRecipeManager.refresh} and stops a world from loading.
  */
 public abstract class BaseFlowingFluid extends FlowingFluid {
 
@@ -181,12 +187,25 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
             return flowing.get();
         }
 
+        /**
+         * Null when the fluid has no block, unlike {@link #getBucket()}: {@link #createLegacyBlock} is the only
+         * reader and it tests for null, and there is no sentinel block that would mean "no block".
+         */
         public LiquidBlock getBlock() {
             return block == null ? null : block.get();
         }
 
+        /**
+         * The bucket item, or {@link Items#AIR} when these properties never got a bucket supplier (or that supplier
+         * answers null). Never null: see the class note.
+         *
+         * <p>{@code thaumaturge:flux_goo} is the one fluid here left without a supplier, even though the mod ships
+         * {@code thaumaturge:flux_goo_bucket}; upstream 1.21.1 has the same gap. Wiring that bucket in would change
+         * gameplay (Thermal would gain bucket recipes for it), so the fluid answers AIR instead.
+         */
         public Item getBucket() {
-            return bucket == null ? null : bucket.get();
+            Item item = bucket == null ? null : bucket.get();
+            return item == null ? Items.AIR : item;
         }
 
         public int getSlopeFindDistance() {

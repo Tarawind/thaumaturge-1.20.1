@@ -1,7 +1,40 @@
 # Thaumaturge 1.20.1 - version reference
 
 Bump the version in `build.gradle` (`version` and `mod_version`) for every significant change, rebuild the
-release jar and add an entry here. The current jar is `thaumaturge-1.1.20-1.20.1.jar`, built against Forge 47.4.10.
+release jar and add an entry here. The current jar is `thaumaturge-1.1.21-1.20.1.jar`, built against Forge 47.4.10.
+
+## 1.1.21 - 2026-12-03
+
+- Fixed the new-world crash an ATM 9 No Frills instance hit. It was reproduced and then cleared on the production
+  test server with the Thermal build from the report: `thermal_core-1.20.1-11.0.6.24.jar` (the copy nested inside
+  `thermal_foundation-1.20.1-11.0.6.70.jar`) plus `cofh_core-1.20.1-11.0.2.56.jar`. 1.1.20 died with
+  `BottlerRecipeManager.refresh(BottlerRecipeManager.java:226)` and the reported NPE; 1.1.21 reached
+  `Done (11.538s)` on the same install with 0 ERROR/FATAL. The pack itself was not launched here. Thermal's fluid
+  encapsulator (`cofh.thermal.core.util.managers.machine.BottlerRecipeManager#refresh`) walks every flowing fluid in the registry,
+  resolves its source and runs `new ItemStack(still.getBucket())`. Flux goo's properties are never given a bucket
+  supplier (`TTFluids.props()` has no `.bucket(...)` call, and upstream 1.21.1 is the same even though the mod ships
+  `thaumaturge:flux_goo_bucket`), and `BaseFlowingFluid.Properties#getBucket` answered `null`, so the NPE (`Cannot invoke
+  "net.minecraft.world.level.ItemLike.m_5456_()" because "p_41604_" is null`) escaped from the tag update that runs
+  while a world is being created. The properties now answer `Items.AIR` for a fluid with no bucket, and for a bucket
+  supplier that answers null — the same answer Forge's own `ForgeFlowingFluid#getBucket` gives. Thermal takes its
+  "not a bucket" branch, and adds its usual bucket recipes for liquid death and purifying, which do have buckets.
+- The flux-goo bucket item is deliberately left unwired, matching upstream: handing the fluid that supplier would
+  make Thermal add bucket recipes for flux goo and would give the block a bucket item form when scanned, neither of
+  which upstream has. The item itself is unchanged and still obtainable. Thermal's bucket loop therefore skips flux
+  goo, while its florb loop does not (the goo block is not air), so Thermal gains a florb recipe for flux goo — the
+  same treatment it gives any modded fluid that has a block.
+- The thaumometer's fluid scan and `BlueprintSource`'s block representation no longer build an item form out of a
+  missing bucket. Scanning flux goo used to reach `new ItemStack(null)` and throw; it now yields no item form at all
+  (flux goo has no `BlockItem`, so a scanned goo block has no aspects that way), and a bucketless fluid block falls
+  back to the block's own item instead of an empty stack.
+- `BaseFlowingFluidBucketTest` pins the contract in four cases, including the exact `new ItemStack(still.getBucket())`
+  expression Thermal runs and the fluid's delegation to its properties. Verified against a live registry on a
+  dedicated server with a throwaway probe (deleted afterwards): all 10 flowing fluids answer a bucket, 2 of them empty
+  (both flux goo halves), 0 null. The unit test cannot build a `Fluid` because the test JVM's registry is frozen
+  inside `Fluid.<init>`, so it targets `Properties` and reaches the delegation through a mock without a constructor.
+- Only the fluid shim, the two bucket call sites and the new test changed; no pack file was touched and no other mod
+  interaction was altered.
+- Full build: 553 tests, 0 failures, 0 errors, 0 skipped.
 
 ## 1.1.20 - 2026-12-03
 

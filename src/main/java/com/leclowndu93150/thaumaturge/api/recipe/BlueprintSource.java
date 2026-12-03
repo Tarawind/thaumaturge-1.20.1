@@ -17,7 +17,9 @@ import com.leclowndu93150.thaumaturge.port.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -105,12 +107,15 @@ public sealed interface BlueprintSource {
 
         @Override
         public List<ItemStack> getRepresentations() {
-            if (!block.defaultBlockState().getFluidState().isEmpty())
-                return List.of(block.defaultBlockState()
-                        .getFluidState()
-                        .getType()
-                        .getBucket()
-                        .getDefaultInstance());
+            BlockState state = block.defaultBlockState();
+            if (!state.getFluidState().isEmpty()) {
+                Item bucket = state.getFluidState().getType().getBucket();
+                // Flux goo's properties never get a bucket supplier; fall through to the block's own item instead of
+                // an empty stack.
+                if (bucket != null && bucket != Items.AIR) {
+                    return List.of(bucket.getDefaultInstance());
+                }
+            }
             if (block.asItem().getDefaultInstance().isEmpty()) return List.of();
             return List.of(block.asItem().getDefaultInstance());
         }
