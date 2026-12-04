@@ -35,9 +35,11 @@ import org.jspecify.annotations.Nullable;
  * of the reference. A replacement changes the whole target biome in the cell, which is why a ring is many hundreds of
  * blocks across rather than a speckled patch.
  *
- * <p>Only cells that actually contain a forest are converted, and a converted sample needs a converted forest
- * neighbour. That keeps vanilla's single-cell forest specks (which climate boundaries produce) from turning into
- * one-block magical-forest dots, while a real forest inside a qualifying cell still converts as one contiguous patch.
+ * <p>Only cells that actually contain a forest are converted. A converted sample needs a converted forest neighbour
+ * and must belong to a connected forest component of at least 16 samples. That keeps
+ * vanilla's single-cell forest specks (which climate boundaries produce), small islands and boundary tips from
+ * turning into one-block magical-forest dots, while a real forest inside a qualifying cell still converts as one
+ * contiguous patch.
  */
 public final class BiomeInjection {
     private static final ResourceKey<Biome> MAGICAL_FOREST = thaumaturge("magical_forest");
@@ -68,7 +70,7 @@ public final class BiomeInjection {
 
     /**
      * Offsets, in blocks, of the coarse grid sampled inside one Voronoi cell to decide whether the cell contains a
-     * real forest. A cell is 500 blocks across; this 7x7 grid spans 480 blocks around the feature point, so a forest
+     * real forest. A cell is 500 blocks across; this 9x9 grid spans 640 blocks around the feature point, so a forest
      * in a corner of the cell is still sampled, while points that fall over a boundary are discarded. The decision is
      * made once per cell and then applies to every forest sample in it, so a threshold can no longer flip from one
      * 4-block sample to the next and leave single-sample specks or fringes.
@@ -101,6 +103,7 @@ public final class BiomeInjection {
 
     /** A forest component smaller than this is a tiny island and is not converted. */
     private static final int MIN_FOREST_COMPONENT = 16;
+
 
     private static volatile @Nullable State state;
 

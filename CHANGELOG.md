@@ -25,13 +25,13 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1
   3x3 solid-forest rule from intermediate builds were removed: the inset cut forest at cell edges into islands, and
   the solid rule fragmented large patches while its raw biome lookups made a 289-chunk force-load trip the dedicated
   server's 60-second watchdog.
-- Live check on a fresh world (seed 1874414209, `world_biome_fix19`): `Done (41.372s)`, 0 ERROR/FATAL. `locate biome`
-  found magical forest at [-688, 70, 320]; 289 chunks force-loaded in 37 seconds; `save-all flush` succeeded; the
+- Live check on a fresh world (seed 1874414209, `world_biome_fix21`): `Done (42.614s)`, 0 ERROR/FATAL. `locate biome`
+  found magical forest at [-688, 70, 320]; 289 chunks force-loaded in 38 seconds; `save-all flush` succeeded; the
   server stayed alive with no watchdog and stopped cleanly. A 256x256 stored-biome scan at y=71, repeated after the
-  server stopped, found 4225 samples, 2286 magical samples (54.1%) and three patches of 1912, 285 and 89 samples.
+  server stopped, found 4225 samples, 2285 magical samples (54.1%) and three patches of 1911, 285 and 89 samples.
   There were **zero one-sample patches and zero interior samples without a magical neighbour**; the 89 patch is a
   separate real forest patch, not a dot. The 1.1.23 world on the same scan had 290 hits in patches of 288, 1 and 1.
-- A fuzzy scan through `execute if biome` reports 2312 hits in patches [2204, 101, 1, 1, 1, 1, 1, 1, 1]. Those seven
+- A fuzzy scan through `execute if biome` reports 2312 hits in patches [2204, 101, 1, 1, 1, 1, 1, 1]. Those seven
   singles are biome-blending samples at stored patch edges, not chunk data; the stored scan is the authoritative one.
   `magical_forest_caves` and `tainted_lands` still locate and generate.
 - Tests: 572 green, 0 failures. `BiomeInjectionFieldTest` covers the 500-block cells and region shares, full/half/no
@@ -40,7 +40,7 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1
 - Existing chunks keep the biomes they were generated with. The fix applies to chunks generated from 1.1.24 onward;
   to repair an explored area, delete or regenerate those chunks (or explore beyond them).
 - Release jar `thaumaturge-1.1.24-1.20.1.jar`
-  (sha256 1e6e190b0745d37623e26dc428e8afecf6d0799031a2fbc56d5316f0a7a0d7f5, copied to the Desktop).
+  (sha256 ce8565460866d8ebaaa4607b062f97e5443a35b885756c9b3dcbb0dcd157c917, copied to the Desktop).
   The repository tree's own build is sha256 b93754fb2232c9a8f82aed4ec369193a8f41f11919519d78256156a5d6e1715a (572 tests
   green there too); source and tests are published on `Tarawind/thaumaturge-1.20.1` at `e40872c`.
 

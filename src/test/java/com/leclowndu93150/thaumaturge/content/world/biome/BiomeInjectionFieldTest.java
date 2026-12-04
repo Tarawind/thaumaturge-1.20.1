@@ -220,7 +220,7 @@ class BiomeInjectionFieldTest {
 
     @Test
     void aForestAwayFromTheFeatureIsStillCounted() {
-        // The coverage grid spans 480 blocks (7x7 at 80-block spacing), so a forest offset from the feature point
+        // The coverage grid spans 640 blocks (9x9 at 80-block spacing), so a forest offset from the feature point
         // is still sampled instead of only a small patch centred on it. Use a cell with room on every side so the
         // forest is inside that cell, not a neighbour's.
         BiomeInjection.Cell cell = cellWithMargin();
