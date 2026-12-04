@@ -29,14 +29,16 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.23-1.20.1
   (`RecipePicker` -> `Ingredient.getStackingIds` -> `ArrayIndexOutOfBoundsException: Index 4 out of bounds for length
   4`), so the ingredient is a verified reproducer and not just a stand-in. It has to carry a real item value: an
   ingredient with no entries is filtered out as empty by the picker before it ever asks for ids.
-  `ArcaneCraftingInputTest` covers the cropped input's six crystal slots and wand and the short-list crop that used to
-  throw. 564 tests green (558 before, 6 new).
-- Checked in a client: the release jar reached the title screen (`Sound engine started` in `runclient332.log`) with
-  0 ERROR/FATAL and no crash report. The workbench screen itself was not opened - that needs the reporter's pack and
-  mouse input - so the screen's path is covered by the tests above, not by a click-through.
-- Checked on the production test server with the release jar: `Done (14.191s)`, 0 ERROR/FATAL, the nine crystal-drop
-  paths still pass, clean RCON stop. The jar built from the source repository repeated the check before the push:
-  `Done (13.049s)`, 0 ERROR/FATAL, 9/9, clean stop.
+  `ArcaneCraftingInputTest` covers all six cropped crystal slots and the wand, a grid-only 3x3 crop (the old fixed
+  9..15 tail loop read past its end) and the short-list crop that used to throw. 565 tests green (558 before, 7 new).
+- Checked in a client: both built jars reached the title screen with 0 ERROR/FATAL and no crash report - the
+  repository jar in `runclient332.log`, the Desktop release jar in `runclient333.log`. The workbench screen itself was
+  not opened - that needs the reporter's pack and mouse input - so the screen's path is covered by the tests above,
+  not by a click-through.
+- Checked on the production test server with the release jar: `Done (12.600s)`, 0 ERROR/FATAL, the nine crystal-drop
+  paths still pass (`crystal_server22.log`, `drops22.txt`), clean RCON stop. The jar built from the source repository
+  repeated the check before the push: `Done (12.768s)`, 0 ERROR/FATAL, 9/9 (`crystal_server23.log`, `drops23.txt`),
+  clean stop.
 - Release jar `thaumaturge-1.1.23-1.20.1.jar`
   (sha256 4c7f353674c8ba491e0036833ca5e85b837bcb187793a5f75f57d5499b06fa51) copied to the Desktop; the repository
   tree's own jar is sha256 99f6c27f61482ff759d085665ddc30d0e07d97f1ac55eb026b470bbea000fa10. The 1.1.23 source,

@@ -32,9 +32,17 @@ class ArcaneCraftingInputTest {
         assertEquals(1, input.height());
         assertEquals(1, input.ingredientCount());
         assertEquals(8, input.size());
-        assertSame(crystal, input.getItem(1));
+        assertEquals(8, input.items().size());
+        assertSame(stone, input.getItem(0));
+        // The crop keeps every crystal slot and the wand, not just the last one.
+        for (int i = 1; i <= 6; i++) {
+            assertSame(crystal, input.getItem(i), "crystal slot " + i);
+        }
+        assertSame(wand, input.getItem(7));
         assertSame(wand, input.wandStack());
         assertSame(input.stackedContents(), input.stackedContents());
+        // availableCrystals() is not asserted: the test JVM cannot register the mod's crystal item, so every stack
+        // here would fall back to air and the item-type check would not mean anything.
     }
 
     @Test
@@ -46,5 +54,22 @@ class ArcaneCraftingInputTest {
         assertEquals(1, positioned.input().height());
         assertEquals(1, positioned.input().ingredientCount());
         assertEquals(1, positioned.input().size());
+    }
+
+    @Test
+    void croppingAGridOnlyThreeByThreeInputDoesNotReadPastTheEnd() {
+        ItemStack[] grid = new ItemStack[9];
+        Arrays.fill(grid, ItemStack.EMPTY);
+        grid[0] = new ItemStack(Items.STONE);
+
+        // No crystal or wand slots behind the grid: the old fixed 9..15 tail loop threw here.
+        ArcaneCraftingInput.Positioned positioned = ArcaneCraftingInput.ofPositioned(3, 3, List.of(grid));
+        ArcaneCraftingInput input = positioned.input();
+
+        assertEquals(1, input.width());
+        assertEquals(1, input.height());
+        assertEquals(1, input.ingredientCount());
+        assertEquals(1, input.size());
+        assertSame(input.stackedContents(), input.stackedContents());
     }
 }
