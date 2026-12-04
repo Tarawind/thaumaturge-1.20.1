@@ -5,21 +5,22 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.27-1.20.1
 
 ## 1.1.27 - 2026-12-04
 
-- Ships the verified whole-cell Magical Forest rule from 1.1.26, rebuilt as 1.1.27. A per-column rewrite was tested
-  this round and is not shipped: on a fresh world it split a cell's land into hundreds of small patches instead of
-  one biome, so the whole-cell rule stays.
-- Fresh-world verification of this rule (seed 42424242, post-stop surface scans of the top non-air block): window
-  around (1793,355): 66,049 samples, 8,992 magical (13.6%), exactly two patches of 5,997 and 2,995 samples (348x488
-  and 276x372 blocks) and nothing smaller. Window around (1207,-644): 16,641 samples, 10,744 magical (64.6%),
-  patches of 7,846, 2,427 and 470 samples (408x412, 288x192, 188x128 blocks) plus one 4x4 grass ledge on a vertical
-  stone cliff; the wall is underground by the climate depth, so it stays vanilla. Stored-biome scans at y=30 and
-  y=0 found zero magical forest samples in both windows. `/locate biome thaumaturge:magical_forest` returns a patch
-  1,114 blocks from spawn.
+- Magical Forest ships the 1.1.26 whole-cell rule: a magical cell whose feature point is inland temperate converts
+  its whole surface land area, so one cell is one biome the size of a vanilla forest. A per-column rewrite was tested
+  this round and is not shipped: on fresh worlds it split a cell's land into hundreds of small patches instead of
+  one biome.
+- Fresh whole-cell world (seed 42424242), post-stop surface scans of the top non-air block, window (1207,-644)
+  radius 256: 16,641 samples, 10,744 magical (64.6%), forest-sized patches of 7,838, 2,443 and 469 samples
+  (408x412, 288x192 and 188x128 blocks) plus four small patches of 3, 2, 1 and 1 stride-samples (4x12, 4x8, 4x4 and
+  4x4 blocks) on steep terrain. Window (1793,355): two forest-sized patches, no smaller ones. Stored-biome scans at
+  y=30 and y=0 found zero magical forest samples in both windows, so caves stay vanilla.
+- The four small patches are the known residual: they are surface columns whose top cell sits above the valley floor
+  (a sharp peak or a cliff ledge), which a whole-cell depth rule cannot include without converting underground
+  samples. Removing them would trade them for holes along every steep slope.
 - 579 tests green, 0 failures.
 - Existing chunks keep their biomes; the change applies to chunks generated from 1.1.27 on.
-- Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 8934b964d092c4b9d87ad64563088a4dae901a61e33cba56900570272b6b5bc2).
-- Published source: `Tarawind/thaumaturge-1.20.1` at `510f192`; repository build sha256
-  `6f43129ba7afef10c9c1244b39971a59649f4ad82e7677501dc412425de2eaf8`, 579 tests green.
+- Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 8934b964d092c4b9d87ad64563088a4dae901a61e33cba56900570272b6b5bc2,
+  34,737,843 bytes).
 
 ## 1.1.26 - 2026-12-04
 

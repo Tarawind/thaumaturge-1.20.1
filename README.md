@@ -73,7 +73,7 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 * **Worldgen.** Magical Forest, Tainted Lands and Magical Forest Caves are injected into the overworld's multi-noise
   source using the 1.21.1 reference's 500-block region cells, with surface weights retuned for a whole-cell
   conversion. A magical cell whose feature point is inland temperate converts its whole surface land area, so one
-  cell is one patch about the size of a vanilla forest; water, rivers and beaches stay vanilla, the surface rule does
+  cell is one patch about the size of a vanilla forest; ocean, river and beach biomes stay vanilla (a pond inside converted land takes the cell's biome), the surface rule does
   not touch caves, and a three-of-four-neighbour rule plus a 512-sample minimum component keeps four-block islets and
   one-wide riverbank spits from becoming magical. A cell whose land never reaches 512 connected samples stays vanilla,
   so a cell split by wide rivers produces no patch at all. The
@@ -85,12 +85,12 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 * Biome injection only reaches the overworld's actual multi-noise source; custom dimensions that reuse vanilla forest
   biomes are not modified. Region boundaries differ from a 1.21.1 world with the same seed because the reference's
   Lithostitched domain-shift noise is not reproduced.
-* A 4x4 cell can still sit on a vertical cliff face: the climate depth surface is the grass ledge at the top, and
-  the stone blocks of the wall are underground by that measure, so they stay vanilla. That is a vertical wall, not a
-  horizontal biome patch; converting it would mean converting caves. Two checks on seed 42424242 found none in one
-  1024x1024 window and one cliff ledge in a second 512x512 window.
-* A tall tree's canopy block sits in a quart above the terrain's top quart and keeps the vanilla surface biome; the
-  ground under it is magical, but a map that samples the top block can show vanilla canopy over a magical patch.
+* Four small surface patches can remain on steep terrain: they are columns whose top cell sits above the valley
+  floor (a sharp peak or a cliff ledge), which the whole-cell depth rule cannot include without converting
+  underground samples; a fresh world had four of them (3, 2, 1 and 1 stride-samples) next to three forest-sized
+  patches, and converting them would trade them for holes along every steep slope.
+* A tall tree's canopy block can stay the vanilla surface biome while the ground under it is magical, so a map that
+  samples the top block can show vanilla canopy over a magical patch.
 * Worlds created on 1.1.11 with mana pods at age 4-7 may load those pods at an earlier age: the pod now has four ages.
   Break and replant an old pod if it looks stuck.
 * A world created before 1.1.6 that already contains a zero-slot labyrinth should retire or reset that maze; the zero
