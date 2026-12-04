@@ -1,7 +1,31 @@
 # Thaumaturge 1.20.1 - version reference
 
 Bump `version` in `build.gradle` (it becomes `mod_version` in `mods.toml`) for every significant change, rebuild the
-release jar and add an entry here. The current jar is `thaumaturge-1.1.22-1.20.1.jar`, built against Forge 47.4.10.
+release jar and add an entry here. The current jar is `thaumaturge-1.1.23-1.20.1.jar`, built against Forge 47.4.10.
+
+## 1.1.23 - 2026-12-04
+
+- Fixed the arcane workbench crashing while its screen rendered, reported as
+  `java.lang.ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4` at `IntArrayList.add` from
+  `Ingredient.getStackingIds` and blamed on `ArcaneShapelessCraftingRecipe.matches`. Matching a shapeless arcane recipe
+  fell through to vanilla `StackedContents.canCraft`, which asks every ingredient for its stacking ids; one ingredient
+  in the player's pack has an id cache that throws there, and because the screen re-matches the grid on every frame the
+  exception killed the game. Shapeless matching now runs through Forge's `RecipeMatcher` for every recipe instead of
+  only the non-simple ones: it calls `Ingredient.test(stack)` and never builds the id list. Shaped arcane recipes
+  already tested ingredients directly.
+- The matching rules themselves are unchanged: each non-empty grid slot still counts once, order still does not matter,
+  and a grid whose filled-slot count differs from the ingredient count still does not match.
+- `ArcaneShapelessCraftingRecipeTest` adds an ingredient whose `getStackingIds` throws the reported exception and
+  checks that the recipe matches it, matches it out of order, and rejects a mismatched grid without ever consulting
+  the ids. A fourth case feeds the same ingredient to `StackedContents.canCraft` and gets the crash's own stack
+  (`RecipePicker` -> `Ingredient.getStackingIds` -> `ArrayIndexOutOfBoundsException: Index 4 out of bounds for length
+  4`), so the ingredient is a verified reproducer and not just a stand-in. It has to carry a real item value: an
+  ingredient with no entries is filtered out as empty by the picker before it ever asks for ids.
+- 562 tests green (558 before, 4 new). Release jar `thaumaturge-1.1.23-1.20.1.jar` copied to the Desktop.
+- Checked on the production test server with the release jar: `Done (12.378s)`, 0 ERROR/FATAL, the nine crystal-drop
+  paths still pass, clean RCON stop. The jar built from the source repository repeated the check before the push:
+  `Done (15.162s)`, 0 ERROR/FATAL, 9/9, clean stop. The reporter's pack and its client were not launched here, so the
+  workbench screen itself was not opened; the crash's call path is the one the tests above drive.
 
 ## 1.1.22 - 2026-12-04
 

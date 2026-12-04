@@ -60,7 +60,6 @@ public class ArcaneShapelessCraftingRecipe extends ArcaneCraftingRecipe {
             new SimpleRecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
     private final ItemStack result;
     private final List<Ingredient> ingredients;
-    private final boolean isSimple;
 
     public ArcaneShapelessCraftingRecipe(
             String group,
@@ -72,7 +71,6 @@ public class ArcaneShapelessCraftingRecipe extends ArcaneCraftingRecipe {
         super(group, vis, researchGate, aspects);
         this.result = result;
         this.ingredients = ingredients;
-        this.isSimple = ingredients.stream().allMatch(Ingredient::isSimple);
     }
 
     @Override
@@ -84,7 +82,12 @@ public class ArcaneShapelessCraftingRecipe extends ArcaneCraftingRecipe {
     public boolean matches(IArcaneCraftingInput input, Level level) {
         if (this.ingredients.isEmpty() || input.ingredientCount() != this.ingredients.size()) {
             return false;
-        } else if (!this.isSimple) {
+        } else if (input.size() == 1 && this.ingredients.size() == 1) {
+            return this.ingredients.get(0).test(input.getItem(0));
+        } else {
+            // RecipeMatcher only calls Ingredient#test. Asking StackedContents instead builds each
+            // ingredient's stacking ids, and a modded ingredient with a broken id cache (the
+            // Index 4 out of bounds for length 4 crash) takes the whole screen down with it.
             ArrayList<ItemStack> nonEmptyItems = new ArrayList<>(input.ingredientCount());
 
             for (ItemStack item : input.items().subList(0, input.width() * input.height())) {
@@ -94,10 +97,6 @@ public class ArcaneShapelessCraftingRecipe extends ArcaneCraftingRecipe {
             }
 
             return RecipeMatcher.findMatches(nonEmptyItems, this.ingredients) != null;
-        } else {
-            return input.size() == 1 && this.ingredients.size() == 1
-                    ? this.ingredients.get(0).test(input.getItem(0))
-                    : input.stackedContents().canCraft(this, null);
         }
     }
 
