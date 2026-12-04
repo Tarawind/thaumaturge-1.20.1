@@ -40,6 +40,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1
   to repair an explored area, delete or regenerate those chunks (or explore beyond them).
 - Release jar `thaumaturge-1.1.24-1.20.1.jar`
   (sha256 29f0b3435e2e9173c5df221f1c5dfb46807fcd1df5548b50f5c6b141fdb2eba1, 34,735,089 bytes) copied to the Desktop.
+  The repository tree's own build is sha256 2671619ff692176bbbf982a242eb38e00c5492d25b5f519c5f39346f3f7cd748 (569 tests
+  green there too); source and tests are published on `Tarawind/thaumaturge-1.20.1` at `4c23dd6`.
 
 ## 1.1.23 - 2026-12-04
 
