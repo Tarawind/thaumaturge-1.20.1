@@ -73,7 +73,8 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 * **Worldgen.** Magical Forest, Tainted Lands and Magical Forest Caves are injected into the overworld's multi-noise
   source using the 1.21.1 reference's 500-block region cells, with surface weights retuned for a whole-cell
   conversion. A magical cell whose feature point is inland temperate converts its whole surface land area, so one
-  cell is one patch about the size of a vanilla forest; water, rivers and beaches stay vanilla, the surface rule does
+  cell is one patch about the size of a vanilla forest; ocean, river and beach biomes stay vanilla (a pond inside
+  converted land takes the cell's biome), the surface rule does
   not touch caves, and the rule works per surface column: each column's top quart is found from the climate depth,
   only that column's own top sample converts, and a three-of-four-column rule plus a 512-column minimum component
   keeps four-block islets and one-wide riverbank spits from becoming magical. A cell whose land never reaches 512

@@ -15,12 +15,13 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.27-1.20.1
   cliff; the stone wall is underground by the depth measure and stays vanilla. Stored-biome scans at y=30 and y=0
   found zero magical forest samples in both windows, so caves stay vanilla.
 - `/locate biome thaumaturge:magical_forest` on that world returns a patch 1,114 blocks from spawn.
-- 582 tests green, 0 failures (three new column-component tests).
+- 581 tests green, 0 failures (three column-component tests and three top-of-column tests; the dead per-sample
+  rule and its four tests were removed in the same pass).
 - Existing chunks keep their biomes; the change applies to chunks generated from 1.1.27 on.
-- Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 3ceab81ea51c60b4c13aa36c45be40c90eda2e9bdfbdd2f083f2e04f3e173013,
-  34,740,682 bytes).
+- Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 6f788dcf8af5e7604232da1aee318f19653df9ee5f001f16df969fb9e0b5f82a,
+  34,739,624 bytes).
 - Published source: `Tarawind/thaumaturge-1.20.1` at `3149732`; repository build sha256
-  `cd41f4655681bbbf66ce03c4b5b68b28bcfa67f03dbd562594fb45d07648d92d`, 582 tests green.
+  `cd41f4655681bbbf66ce03c4b5b68b28bcfa67f03dbd562594fb45d07648d92d`, 581 tests green.
 
 ## 1.1.26 - 2026-12-04
 

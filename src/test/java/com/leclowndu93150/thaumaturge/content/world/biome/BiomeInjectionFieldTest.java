@@ -208,19 +208,6 @@ class BiomeInjectionFieldTest {
     }
 
     @Test
-    void undergroundIsNotSurfaceLand() {
-        // Only the surface shell converts, at every climate: a cave sample is never magical forest.
-        assertTrue(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.0F)));
-        assertTrue(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, -0.15F)));
-        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.5F)));
-        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.35F)));
-        // Air far above the terrain is not the surface either: without this bound a peak sample counted the air
-        // above a valley as convertible neighbours, which is how a four-block magical dot appeared on peaks.
-        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, -0.5F)));
-        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.4F)));
-    }
-
-    @Test
     void aTwoColumnPeakClusterIsBelowTheMagicalComponentMinimum() {
         // A peak cluster is a few columns whose tops share one quart y; because the component is built from columns,
         // it cannot borrow the valley's area and the cluster never converts.
@@ -282,6 +269,26 @@ class BiomeInjectionFieldTest {
             }
         }
         return neighbours >= 3;
+    }
+
+    @Test
+    void theTopOfAColumnIsTheHighestSolidQuart() {
+        assertEquals(16, BiomeInjection.findTop(79, -16, qy -> qy <= 16 ? 100 : -100));
+        assertEquals(20, BiomeInjection.findTop(79, -16, qy -> qy <= 20 ? 100 : -100));
+        assertEquals(21, BiomeInjection.findTop(79, -16, qy -> qy <= 21 ? 100 : -100));
+        assertEquals(16, BiomeInjection.findTop(79, -16, qy -> qy == 16 ? 0 : qy < 16 ? 100 : -100));
+    }
+
+    @Test
+    void aColumnWithNoSurfaceHasNoTop() {
+        assertEquals(BiomeInjection.NO_TOP, BiomeInjection.findTop(79, -16, qy -> -100));
+    }
+
+    @Test
+    void aCaveBelowTheSurfaceDoesNotBecomeTheColumnTop() {
+        // A positive depth at a lower quart is a cave; the coarse scan starts at the build top, so the terrain
+        // surface still wins and the cave is never returned.
+        assertEquals(16, BiomeInjection.findTop(79, -16, qy -> qy <= 7 ? 100 : qy <= 16 ? 10 : -100));
     }
 
     @Test
@@ -349,69 +356,7 @@ class BiomeInjectionFieldTest {
                 Climate.quantizeCoord(0.0F));
     }
 
-    @Test
-    void aSmallIslandIsBelowTheMagicalComponentMinimum() {
-        assertFalse(component(square(0, 0, 3), 0, 0, 32));
-    }
-
-    @Test
-    void aLargeComponentMeetsTheMagicalComponentMinimum() {
-        assertTrue(component(square(0, 0, 10), 0, 0, 32));
-    }
-
-    @Test
-    void aOneWideLandBridgeDoesNotSaveASmallIsland() {
-        // The islet has three land neighbours thanks to the bridge, so a 3-of-4 test alone would keep it; the bridge
-        // samples have only two land neighbours and do not convert, so the islet is its own small component.
-        Set<BiomeInjection.CellSample> land = new HashSet<>();
-        for (int x = 0; x < 2; x++) {
-            for (int z = 0; z < 2; z++) {
-                land.add(new BiomeInjection.CellSample(x, z, 0));
-            }
-        }
-        for (int x = 2; x <= 30; x++) {
-            land.add(new BiomeInjection.CellSample(x, 0, 0));
-        }
-        for (int x = 30; x < 42; x++) {
-            for (int z = -6; z <= 6; z++) {
-                land.add(new BiomeInjection.CellSample(x, z, 0));
-            }
-        }
-        assertFalse(component(land, 0, 0, 32), "an islet propped up by a one-wide bridge stays below the minimum");
-        assertTrue(component(land, 36, 0, 32), "the mainland is large");
-    }
-
-    private static boolean component(Set<BiomeInjection.CellSample> land, int x, int z, int threshold) {
-        Set<BiomeInjection.CellSample> seen = new HashSet<>();
-        return BiomeInjection.scanConnectedComponent(
-                new BiomeInjection.CellSample(x, z, 0), threshold, sample -> supported(land, sample), seen);
-    }
-
-    /** Land plus the 3-of-4 same-cell neighbour rule, on a plain grid. */
-    private static boolean supported(Set<BiomeInjection.CellSample> land, BiomeInjection.CellSample sample) {
-        if (!land.contains(sample)) {
-            return false;
-        }
-        int neighbours = 0;
-        for (int direction = 0; direction < 4; direction++) {
-            int nx = direction == 0 ? sample.x() + 1 : direction == 1 ? sample.x() - 1 : sample.x();
-            int nz = direction == 2 ? sample.z() + 1 : direction == 3 ? sample.z() - 1 : sample.z();
-            if (land.contains(new BiomeInjection.CellSample(nx, nz, sample.y()))) {
-                neighbours++;
-            }
-        }
-        return neighbours >= 3;
-    }
-
-    private static Set<BiomeInjection.CellSample> square(int x, int z, int size) {
-        Set<BiomeInjection.CellSample> land = new HashSet<>();
-        for (int dx = 0; dx < size; dx++) {
-            for (int dz = 0; dz < size; dz++) {
-                land.add(new BiomeInjection.CellSample(x + dx, z + dz, 0));
-            }
-        }
-        return land;
-    }
+    
 
     /** A source that reports forest exactly where the predicate says so. */
     private static BiomeSource predicateSource(java.util.function.BiPredicate<Integer, Integer> forest) {
