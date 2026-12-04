@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -91,12 +90,7 @@ class ArcaneShapelessCraftingRecipeTest {
 
         assertFalse(recipe.matches(
                 input(new ItemStack(Items.STONE), new ItemStack(Items.STONE)), Mockito.mock(Level.class)));
-
-        // A partially filled grid is cropped to its bounding box, which reads the crystal slots after the grid.
-        ItemStack[] workbench = new ItemStack[16];
-        Arrays.fill(workbench, ItemStack.EMPTY);
-        workbench[0] = new ItemStack(Items.STONE);
         assertFalse(recipe.matches(
-                ArcaneCraftingInput.of(2, 1, List.of(workbench)), Mockito.mock(Level.class)));
+                input(new ItemStack(Items.STONE), ItemStack.EMPTY), Mockito.mock(Level.class)));
     }
 }

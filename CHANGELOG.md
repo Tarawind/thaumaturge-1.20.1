@@ -13,19 +13,34 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.23-1.20.1
   exception killed the game. Shapeless matching now runs through Forge's `RecipeMatcher` for every recipe instead of
   only the non-simple ones: it calls `Ingredient.test(stack)` and never builds the id list. Shaped arcane recipes
   already tested ingredients directly.
-- The matching rules themselves are unchanged: each non-empty grid slot still counts once, order still does not matter,
-  and a grid whose filled-slot count differs from the ingredient count still does not match.
+- For every shipped recipe the rules are unchanged: each non-empty grid slot still counts once, order still does not
+  matter, and a grid whose filled-slot count differs from the ingredient count still does not match. One edge case
+  changes, and only for malformed or custom ingredients: an ingredient that resolves to nothing used to be dropped by
+  the picker, so the recipe could still match; it now never matches. A custom ingredient is judged by its own `test`,
+  which is the ingredient contract, instead of by its stacking ids.
+- `ArcaneCraftingInput` was hardened while it was open: its `StackedContents` is built on first request instead of on
+  every screen frame, and cropping a partial grid now copies the slots after the original grid up to the end of the
+  backing list instead of assuming indices 9..15 exist. The workbench's own sixteen-slot inventory copies the same six
+  crystal slots and the wand as before; a caller that supplies only grid slots no longer gets
+  `IndexOutOfBoundsException` from `ArcaneCraftingInput.of` when its grid is partial.
 - `ArcaneShapelessCraftingRecipeTest` adds an ingredient whose `getStackingIds` throws the reported exception and
   checks that the recipe matches it, matches it out of order, and rejects a mismatched grid without ever consulting
   the ids. A fourth case feeds the same ingredient to `StackedContents.canCraft` and gets the crash's own stack
   (`RecipePicker` -> `Ingredient.getStackingIds` -> `ArrayIndexOutOfBoundsException: Index 4 out of bounds for length
   4`), so the ingredient is a verified reproducer and not just a stand-in. It has to carry a real item value: an
   ingredient with no entries is filtered out as empty by the picker before it ever asks for ids.
-- 562 tests green (558 before, 4 new). Release jar `thaumaturge-1.1.23-1.20.1.jar` copied to the Desktop.
-- Checked on the production test server with the release jar: `Done (12.378s)`, 0 ERROR/FATAL, the nine crystal-drop
+  `ArcaneCraftingInputTest` covers the cropped input's six crystal slots and wand and the short-list crop that used to
+  throw. 564 tests green (558 before, 6 new).
+- Checked in a client: the release jar reached the title screen (`Sound engine started` in `runclient332.log`) with
+  0 ERROR/FATAL and no crash report. The workbench screen itself was not opened - that needs the reporter's pack and
+  mouse input - so the screen's path is covered by the tests above, not by a click-through.
+- Checked on the production test server with the release jar: `Done (14.191s)`, 0 ERROR/FATAL, the nine crystal-drop
   paths still pass, clean RCON stop. The jar built from the source repository repeated the check before the push:
-  `Done (15.162s)`, 0 ERROR/FATAL, 9/9, clean stop. The reporter's pack and its client were not launched here, so the
-  workbench screen itself was not opened; the crash's call path is the one the tests above drive.
+  `Done (13.049s)`, 0 ERROR/FATAL, 9/9, clean stop.
+- Release jar `thaumaturge-1.1.23-1.20.1.jar`
+  (sha256 4c7f353674c8ba491e0036833ca5e85b837bcb187793a5f75f57d5499b06fa51) copied to the Desktop; the repository
+  tree's own jar is sha256 99f6c27f61482ff759d085665ddc30d0e07d97f1ac55eb026b470bbea000fa10. The 1.1.23 source,
+  tests included, is published on `Tarawind/thaumaturge-1.20.1`; no jar is attached.
 
 ## 1.1.22 - 2026-12-04
 

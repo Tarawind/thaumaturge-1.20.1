@@ -20,7 +20,7 @@ public class ArcaneCraftingInput implements IArcaneCraftingInput {
     private final int width;
     private final int height;
     private final List<ItemStack> items;
-    private final StackedContents stackedContents = new StackedContents();
+    private StackedContents stackedContents;
     private final int ingredientCount;
     private Player player;
 
@@ -38,7 +38,6 @@ public class ArcaneCraftingInput implements IArcaneCraftingInput {
         for (ItemStack item : items.subList(0, width * height)) {
             if (!item.isEmpty()) {
                 ++ingredientCount;
-                this.stackedContents.accountStack(item, 1);
             }
         }
 
@@ -89,7 +88,10 @@ public class ArcaneCraftingInput implements IArcaneCraftingInput {
                         }
                     }
 
-                    for (int i = 9; i < 16; i++) {
+                    // Everything after the grid this input was built from: the crystal slots and the wand. The
+                    // workbench's sixteen-slot inventory is copied exactly as before; a shorter list that holds only
+                    // grid slots is now copied whole instead of reading past its end.
+                    for (int i = width * height; i < items.size(); i++) {
                         newItems.add(items.get(i));
                     }
 
@@ -136,7 +138,17 @@ public class ArcaneCraftingInput implements IArcaneCraftingInput {
     }
 
     public StackedContents stackedContents() {
-        return this.stackedContents;
+        StackedContents contents = this.stackedContents;
+        if (contents == null) {
+            contents = new StackedContents();
+            for (ItemStack item : this.items.subList(0, this.width * this.height)) {
+                if (!item.isEmpty()) {
+                    contents.accountStack(item, 1);
+                }
+            }
+            this.stackedContents = contents;
+        }
+        return contents;
     }
 
     public List<ItemStack> items() {

@@ -64,7 +64,8 @@ public interface IArcaneCraftingInput extends RecipeInput, IArcaneWorkbench {
     List<ItemStack> items();
 
     /**
-     * The grid contents indexed for recipe matching.
+     * The grid contents indexed for recipe matching. The built-in recipes match through
+     * {@link net.minecraft.world.item.crafting.Ingredient#test}, but addons may use this; it is built on first request.
      *
      * @return the stacked contents
      */
