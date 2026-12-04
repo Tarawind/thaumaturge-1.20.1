@@ -8,30 +8,31 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.26-1.20.1
 - Magical Forest is now one normal-sized biome per region cell instead of forest-shaped fragments. A magical cell
   whose feature point is inland temperate converts its whole surface land area: every surface land sample in the cell
   becomes Magical Forest, whatever the original biome was. A cell is ~500 blocks across, so the patch is about the
-  size of a vanilla forest; water, rivers, beaches and caves stay vanilla.
-- A sample also needs three of its four horizontal neighbours to be convertible samples of the same cell. One- and
-  two-sample islets, one-wide riverbank spits and the four-block slivers a cell edge leaves on land the neighbouring
-  default cell owns no longer become magical dots. That is what removed the last 4x4 specks.
+  size of a vanilla forest; rivers and lakes can split its land into a few patches, and a hot or cold corner of an
+  otherwise temperate cell converts too (the gate is on the feature point).
+- A sample also needs three of its four horizontal neighbours to be convertible samples of the same cell, and the
+  converted component it belongs to must hold at least 128 samples (about 45x45 blocks). The neighbour rule removes
+  one-wide spits and cell-edge slivers; the component rule removes islets that a one-wide land bridge props up with
+  three land neighbours but that never convert as a whole. Both caches are bounded.
+- The surface gate includes the top solid block: the game samples a section slightly below its top block, so the old
+  0.1 depth bound left one-cell vanilla holes inside a converted patch. 0.19 covers the surface shell and still stops
+  below the 0.2 cave band, so caves and deep dark stay vanilla.
 - Surface region weights are retuned for the whole-cell conversion: default 100, surface magical 10, surface tainted
   5. Beach tainted (10) and lush-cave magical (60) keep the reference shares, because a whole-cell patch covers much
   more area than the reference's forest-only replacement.
-- Fresh-world check on seed 42424242 (`world_biome_126c`): `Done (47.418s)`, 0 ERROR/FATAL; 4,608 chunks force-loaded
-  and saved, server alive throughout. A surface scan (top non-air block of every column) over 1024x1024 blocks around
-  the cell's feature point found 66,049 samples, 9,354 magical (14.2%), in five patches: 5928, 2998, 266, 161 and 1
-  samples, with bounding boxes 348x488, 276x372, 72x148, 52x116 and 4x4 blocks. The single is a magical column inside
-  `thaumaturge:eerie` runtime spread from a dark node, not a generated speck; there were no other 1- to 4-sample
-  patches. The build before the same-cell neighbour rule had eight patches, including 2-, 2-, 1- and 1-sample specks
-  at cell boundaries.
-- A fixed-y scan is not a surface measurement: at y=71 it drew holes and 4x4 specks wherever the terrain height
-  differed from 71. The surface scan is the evidence above; the y=71 numbers in earlier entries overstate
-  fragmentation for the same reason.
-- 576 tests green, 0 failures. `BiomeInjectionFieldTest` covers the region shares, the inland-temperate cell gate and
-  its boundaries, and the surface depth gate.
+- Fresh-world check on seed 42424242 (`world_biome_126f`): `Done (43.817s)`, 0 ERROR/FATAL; 4,608 chunks force-loaded
+  and saved, server alive throughout. Post-stop surface scan (top non-air block of every column, `surface_scan.py`)
+  over 1024x1024 blocks around the cell's feature point: 66,049 samples, 9,436 magical (14.3%), four patches of 6010,
+  2999, 266 and 161 samples, with bounding boxes 348x488, 276x372, 72x148 and 52x116 blocks; **zero** 1- to 4-sample
+  patches and zero interior samples without a magical neighbour. The 14.3% is the share of this window inside one
+  converted cell, not a world share; the earlier 1.1.25 entry's y=71 scan overstates fragmentation because a fixed y
+  draws holes wherever the terrain height differs from it.
+- 579 tests green, 0 failures. `BiomeInjectionFieldTest` covers the region shares, the inland-temperate cell gate and
+  its boundaries, the surface depth gate, and the minimum component on a plain sample grid (small island, large
+  component, and an islet propped up by a one-wide bridge).
 - Existing chunks keep the biomes they were generated with; the change applies to chunks generated from 1.1.26 on.
 - Release jar `thaumaturge-1.1.26-1.20.1.jar`
-  (sha256 f7d5de73116051e3ca25c83150f6b32f8c6aa76c2f16d79a9d95af1b8e847163, 34,736,908 bytes) copied to the Desktop.
-- Published source: `Tarawind/thaumaturge-1.20.1` at `e209874`; repository build sha256
-  `f2495494481296635eb9b6a83bca8ec19b8daa01f2f82bdf079a45c2ab8d8b8f`, 576 tests green.
+  (sha256 a2be7d4e28dd4cf6b35125a39d4984b3ad70ad7c924ed5de711c774cc7902aad, 34,737,843 bytes) copied to the Desktop.
 
 ## 1.1.25 - 2026-12-04
 

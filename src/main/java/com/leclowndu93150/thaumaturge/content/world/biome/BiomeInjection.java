@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
@@ -42,9 +43,11 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>This class keeps the reference cell field, but a magical cell converts its whole land area: if the cell's
  * feature point is inland and temperate, every surface land sample in the cell becomes magical forest, so one cell is
- * one contiguous biome hundreds of blocks across, about the size of a vanilla forest biome. That no longer depends on
- * which mod supplies the forest. A sample also needs three converted horizontal neighbours, so one- and two-sample
- * islets and one-wide riverbank spits cannot become four-block dots. The surface magical weight is lower than the
+ * one biome the size of a vanilla forest (rivers and lakes can split its land into a few patches). That no longer
+ * depends on which mod supplies the forest, and the cell gate keeps converted jungle, desert or snow edges out unless
+ * the whole cell's centre is temperate. A sample also needs three converted horizontal neighbours and a converted
+ * component of at least {@link #MIN_MAGICAL_COMPONENT} samples, so islets, one-wide spits and boundary slivers cannot
+ * become four-block dots. The surface magical weight is lower than the
  * reference's 60 because a whole-cell conversion covers much more area than a forest-only replacement; it is tuned so
  * magical forest stays an uncommon biome instead of replacing most of the world's forests. Tainted lands and the
  * magical forest caves keep the reference behaviour: they replace forest and beach, and lush caves, in their cells.
@@ -100,8 +103,12 @@ public final class BiomeInjection {
     private static final long TEMPERATE_MAX = Climate.quantizeCoord(0.55F);
     private static final long NOT_DRY = Climate.quantizeCoord(-0.35F);
 
-    /** Cave biomes start at depth 0.2; the surface shell is around 0, so anything above 0.1 is underground. */
-    private static final long MAX_SURFACE_DEPTH = Climate.quantizeCoord(0.1F);
+    /**
+     * Cave biomes start at depth 0.2. The top few blocks of a column are solid and sit just past 0.1, and the game
+     * samples the surface section slightly below the top block, so 0.1 left one-cell holes of vanilla biome in a
+     * converted patch; 0.19 includes the surface shell and still stops below the cave band.
+     */
+    private static final long MAX_SURFACE_DEPTH = Climate.quantizeCoord(0.19F);
 
     /** Set while the vanilla source is sampled for a component search; stops the replacement recursing. */
     private static final ThreadLocal<Boolean> RAW_SAMPLE = ThreadLocal.withInitial(() -> false);
@@ -118,6 +125,12 @@ public final class BiomeInjection {
 
     /** Upper bound on the surface-sample cache used by the neighbour test. */
     private static final int SURFACE_CACHE_LIMIT = 131_072;
+
+    /** A converted magical component smaller than this (128 samples, 45x45 blocks) is a speck and stays vanilla. */
+    private static final int MIN_MAGICAL_COMPONENT = 128;
+
+    /** Upper bound on the magical-component cache. */
+    private static final int MAGICAL_COMPONENT_CACHE_LIMIT = 131_072;
 
     /** A forest component smaller than this is a tiny island and is not converted to tainted lands. */
     private static final int MIN_FOREST_COMPONENT = 16;
@@ -215,10 +228,13 @@ public final class BiomeInjection {
         if (!cellIsTemperate(current, cell, sampler, y) || !isConvertibleSample(current, source, sampler, x, y, z)) {
             return null;
         }
-        // A sample also needs three of its four horizontal neighbours. One- and two-sample islets and one-wide
-        // riverbank spits would otherwise become four-block magical dots on a biome map; only neighbours this cell
-        // would convert may count, or a cell-edge sliver would be propped up by the default cell beside it.
-        return hasThreeConvertibleNeighbours(current, source, sampler, cell, x, y, z) ? current.magicalForest : null;
+        // A sample also needs three of its four horizontal neighbours, and the converted component it belongs to
+        // must be large. The neighbour rule removes one-wide spits and boundary slivers; the component rule removes
+        // islets that a one-wide land bridge props up with three land neighbours but that never converts as a whole.
+        return hasThreeConvertibleNeighbours(current, source, sampler, cell, x, y, z)
+                        && magicalComponentAt(current, source, sampler, cell, x, y, z)
+                ? current.magicalForest
+                : null;
     }
 
     /**
@@ -268,6 +284,67 @@ public final class BiomeInjection {
     }
 
     /**
+     * Whether the converted component this sample belongs to has at least {@link #MIN_MAGICAL_COMPONENT} samples. The
+     * component is built from the samples that pass the cell, surface and neighbour rules, so a one-wide bridge that
+     * does not convert cannot connect a small islet to the mainland. The search stops at the threshold and every
+     * visited sample is cached, so a cell pays about one extra lookup per sample, not one search per sample.
+     */
+    private static boolean magicalComponentAt(
+            State current, BiomeSource source, Climate.Sampler sampler, Cell cell, int x, int y, int z) {
+        CellSample key = new CellSample(x, z, y);
+        Boolean cached = current.magicalComponents.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        Set<CellSample> seen = new HashSet<>();
+        boolean large = scanConnectedComponent(
+                key,
+                MIN_MAGICAL_COMPONENT,
+                sample -> cellAt(sample.x() * 4, sample.z() * 4, current.seed).equals(cell)
+                        && isConvertibleSample(current, source, sampler, sample.x(), y, sample.z())
+                        && hasThreeConvertibleNeighbours(
+                                current, source, sampler, cell, sample.x(), y, sample.z()),
+                seen);
+        for (CellSample sample : seen) {
+            current.magicalComponents.put(sample, large);
+        }
+        if (current.magicalComponents.size() > MAGICAL_COMPONENT_CACHE_LIMIT) {
+            current.magicalComponents.clear();
+        }
+        return large;
+    }
+
+    /**
+     * BFS over one connected component of a 4-neighbour sample grid, stopping once {@code threshold} samples were
+     * visited; {@code seen} receives every sample the search reached. Package-visible so the minimum-size rule can be
+     * tested on a plain grid without a biome source.
+     */
+    static boolean scanConnectedComponent(
+            CellSample origin, int threshold, Predicate<CellSample> converted, Set<CellSample> seen) {
+        ArrayDeque<CellSample> queue = new ArrayDeque<>();
+        seen.add(origin);
+        queue.add(origin);
+        while (!queue.isEmpty() && seen.size() < threshold) {
+            CellSample sample = queue.poll();
+            for (int direction = 0; direction < 4; direction++) {
+                CellSample neighbour = new CellSample(
+                        direction == 0 ? sample.x() + 1 : direction == 1 ? sample.x() - 1 : sample.x(),
+                        direction == 2 ? sample.z() + 1 : direction == 3 ? sample.z() - 1 : sample.z(),
+                        sample.y());
+                if (seen.contains(neighbour) || !converted.test(neighbour)) {
+                    continue;
+                }
+                seen.add(neighbour);
+                queue.add(neighbour);
+                if (seen.size() >= threshold) {
+                    break;
+                }
+            }
+        }
+        return seen.size() >= threshold;
+    }
+
+    /**
      * Whether the cell's feature point lies in the temperate land niche. The cell gate uses the same boundaries as the
      * per-sample test, so a magical patch always contains its cell's feature point and cannot be a corner sliver of a
      * mostly ocean or desert cell. The 2D climate parameters do not depend on height, so any quart height gives the
@@ -292,7 +369,7 @@ public final class BiomeInjection {
         return raced != null ? raced : temperate;
     }
 
-    /** The surface shell; cave and deep-dark samples are left alone. */
+    /** The surface shell (including the top solid block); cave and deep-dark samples are left alone. */
     static boolean isSurface(Climate.TargetPoint point) {
         return point.depth() <= MAX_SURFACE_DEPTH;
     }
@@ -535,6 +612,7 @@ public final class BiomeInjection {
         final @Nullable Holder<Biome> taintedLands;
         final Map<Long, Boolean> temperateCells = new ConcurrentHashMap<>();
         final Map<CellSample, Boolean> surfaceSamples = new ConcurrentHashMap<>();
+        final Map<CellSample, Boolean> magicalComponents = new ConcurrentHashMap<>();
         final Map<CellSample, Boolean> forestComponents = new ConcurrentHashMap<>();
 
         State(MinecraftServer server) {
