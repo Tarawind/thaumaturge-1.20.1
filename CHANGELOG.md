@@ -13,7 +13,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.26-1.20.1
 - A sample also needs three of its four horizontal neighbours to be convertible samples of the same cell, and the
   converted component it belongs to must hold at least 512 samples (about 90x90 blocks). The neighbour rule removes
   one-wide spits and cell-edge slivers; the component rule removes islets that a one-wide land bridge props up and
-  the river-separated strips too small to read as a biome. Both caches are bounded.
+  the river-separated strips too small to read as a biome. Both caches are bounded. The price is that a magical cell
+  whose land never reaches 512 connected samples, for example one split by wide rivers, stays vanilla.
 - The surface gate includes the top solid block: the game samples a section slightly below its top block, so the old
   0.1 depth bound left one-cell vanilla holes inside a converted patch. 0.19 covers the surface shell and still stops
   below the 0.2 cave band; the surface rule does not convert cave biomes (lush caves keep their own Magical Forest
@@ -22,22 +23,25 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.26-1.20.1
   5, with beach tainted 10 and lush-cave magical 60. The forest tainted weight moved from 10 to 5 with the magical
   weight so the tainted share of forest cells stays near the reference's 10/170; a whole-cell magical patch covers
   much more area than the reference's forest-only replacement.
-- Fresh-world check on seed 42424242 (`world_biome_126g`): `Done (42.901s)`, 0 ERROR/FATAL; 5,184 chunks force-loaded
-  (81 overlapping tiles) and saved, server stopped, then scanned post-stop. Surface scan (top non-air block of every
-  column, `surface_scan.py`) over 1024x1024 blocks around the cell's feature point: 66,049 samples, 9,011 magical
-  (13.6%), exactly two patches of 6014 and 2997 samples with bounding boxes 348x488 and 276x372 blocks; zero 1- to
-  4-sample patches and zero interior samples without a magical neighbour. The 13.6% is the share of this window
-  inside one converted cell, not a world share. The check is one seed and window; the rules make small patches
-  unlikely rather than impossible, and the y=71 scans in earlier entries overstate fragmentation because a fixed y
-  draws holes wherever the terrain height differs from it.
+- Fresh-world checks on seed 42424242, scanned post-stop (top non-air block of every column, `surface_scan.py`).
+  Window around cell (4,1)'s feature point (1793,355), `world_biome_126g`: `Done (42.901s)`, 0 ERROR/FATAL; 5,184
+  chunks generated (81 overlapping tiles) and saved; 66,049 samples, 9,011 magical (13.6%), exactly two patches of
+  6014 and 2997 samples with bounding boxes 348x488 and 276x372 blocks, zero 1- to 4-sample patches and zero interior
+  samples without a magical neighbour. Window around cell (2,-1)'s feature point (1207,-644), same world after 1,024
+  more chunks: 16,641 samples, 10,757 magical (64.6%), three patches of 7838, 2443 and 469 samples (408x412, 288x192
+  and 188x128 blocks) plus four 1- to 3-sample dots on sharp peaks and ridges. Those dots are where a column's
+  surface section samples at a different height than its neighbours, so the same column converts at one y and not
+  another; a biome source sees a 3D sample, not a column's surface height, so this rule cannot remove them. They are
+  rare (none in the first window, four in the second) and are not the scattered fragments of 1.1.25.
+- The 13.6% and 64.6% are the share of each window inside one converted cell, not a world share. The check is one
+  seed and two windows; the rules make small patches unlikely rather than impossible, and the y=71 scans in earlier
+  entries overstate fragmentation because a fixed y draws holes wherever the terrain height differs from it.
 - 579 tests green, 0 failures. `BiomeInjectionFieldTest` covers the region shares, the inland-temperate cell gate and
   its boundaries, the surface depth gate, and the minimum component on a plain sample grid (small island, large
   component, and an islet propped up by a one-wide bridge).
 - Existing chunks keep the biomes they were generated with; the change applies to chunks generated from 1.1.26 on.
 - Release jar `thaumaturge-1.1.26-1.20.1.jar`
   (sha256 457d0c0cafcdddafb882ae4fd718aeb55365117805242a228d58e1d887acb3ea, 34,737,843 bytes) copied to the Desktop.
-- Published source: `Tarawind/thaumaturge-1.20.1` at `e6863ac`; repository build sha256
-  `bc1fa908d4e3253a768bad279ceac046377b65604ae4baa849eedfff6b474ed8`, 579 tests green.
 
 ## 1.1.25 - 2026-12-04
 
