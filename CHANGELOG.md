@@ -21,8 +21,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.25-1.20.1
   so the scan is not a bit-for-bit determinism oracle. 575 tests green.
 - Release jar `thaumaturge-1.1.25-1.20.1.jar`
   (sha256 05c2e2f848bf46b5b8bc725918c942e24b88c4de8d9e27e47ce5755b2a091940, 34,737,633 bytes) copied to the Desktop.
-- Published source: `Tarawind/thaumaturge-1.20.1` at `30d9b60`; repository build sha256
-  `27182c435fb037da6069e7a4f017f52b6098e6e3afef6aec26bfb1ef0f4206b3`, 575 tests green.
+- Published source: `Tarawind/thaumaturge-1.20.1` at `2151fdf`; repository build sha256
+  `baef30fb933ab546c2725345dfb27ce679e03acc4025db694ae2b33b26b15ec1`, 575 tests green.
 
 ## 1.1.24 - 2026-12-04
 
