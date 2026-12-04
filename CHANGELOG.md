@@ -14,14 +14,15 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.25-1.20.1
   delay and the fixed 25-second save pause: all three runs took about 27 seconds from the first `Marked chunk` line to
   `Saved the game`, so the differing shell times do not measure generation. Both 1.1.25 servers stayed alive, saved,
   and logged no ERROR/FATAL or watchdog.
-- No behavioral regression observed. Post-stop stored scans have the same patch structure (patches [1913, 286, 89],
-  [1912, 286, 89] and [1916, 287, 89]); every run has 0 one-sample patches and 0 interior samples without a magical
-  neighbour. A few edge samples vary between runs, including two 1.1.25 runs with the same seed and jar, so the scan is
-  not a bit-for-bit determinism oracle. 573 tests green.
+- No generation regression observed. Post-stop stored scans have the same patch structure (patches [1913, 286, 89],
+  [1912, 286, 89] and [1916, 287, 89]); the first three runs had 0 one-sample patches. The final artifact's fresh-world
+  scan is [1912, 287, 89, 1] with one isolated magical sample at (-800, 388), beside `thaumaturge:eerie` columns from
+  dark-node runtime spread, not a generated singleton. A few edge samples also vary between same-jar, same-seed runs,
+  so the scan is not a bit-for-bit determinism oracle. 575 tests green.
 - Release jar `thaumaturge-1.1.25-1.20.1.jar`
-  (sha256 f0e7db4aa1acea20bd73fb2ee960b069c19dd459fc92b3cc7e35e76ec01abac0, 34,737,521 bytes) copied to the Desktop.
+  (sha256 05c2e2f848bf46b5b8bc725918c942e24b88c4de8d9e27e47ce5755b2a091940, 34,737,633 bytes) copied to the Desktop.
 - Published source: `Tarawind/thaumaturge-1.20.1` at `30d9b60`; repository build sha256
-  `27182c435fb037da6069e7a4f017f52b6098e6e3afef6aec26bfb1ef0f4206b3`, 573 tests green.
+  `27182c435fb037da6069e7a4f017f52b6098e6e3afef6aec26bfb1ef0f4206b3`, 575 tests green.
 
 ## 1.1.24 - 2026-12-04
 

@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
@@ -227,6 +231,32 @@ class BiomeInjectionFieldTest {
         int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
         BiomeSource westernForest = predicateSource((x, z) -> x <= featureX - 20);
         assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, westernForest, null));
+    }
+
+    @Test
+    void componentCacheStoresEveryVisitedSample() {
+        Set<BiomeInjection.CellSample> seen = new HashSet<>();
+        seen.add(new BiomeInjection.CellSample(1, 2, 3));
+        seen.add(new BiomeInjection.CellSample(2, 2, 3));
+        seen.add(new BiomeInjection.CellSample(3, 2, 3));
+        Map<BiomeInjection.CellSample, Boolean> cache = new HashMap<>();
+
+        BiomeInjection.fillComponentCache(cache, new BiomeInjection.ComponentScan(true, seen), 100);
+
+        assertEquals(3, cache.size());
+        assertTrue(cache.values().stream().allMatch(Boolean::booleanValue));
+    }
+
+    @Test
+    void componentCacheClearsWhenOverItsBound() {
+        Set<BiomeInjection.CellSample> seen = new HashSet<>();
+        seen.add(new BiomeInjection.CellSample(1, 2, 3));
+        seen.add(new BiomeInjection.CellSample(2, 2, 3));
+        Map<BiomeInjection.CellSample, Boolean> cache = new HashMap<>();
+
+        BiomeInjection.fillComponentCache(cache, new BiomeInjection.ComponentScan(false, seen), 1);
+
+        assertTrue(cache.isEmpty());
     }
 
     @Test

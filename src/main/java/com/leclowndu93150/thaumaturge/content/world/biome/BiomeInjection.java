@@ -2,9 +2,12 @@ package com.leclowndu93150.thaumaturge.content.world.biome;
 
 import com.leclowndu93150.thaumaturge.TTIds;
 import com.leclowndu93150.thaumaturge.config.ThaumaturgeCommonConfig;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -223,7 +226,7 @@ public final class BiomeInjection {
     }
 
 
-    /** Cached connected-component test; one BFS marks every sample it visits, so each component is scanned once. */
+    /** Cached connected-component test; one BFS marks every sample it visits, so most of a component is cached. */
     private static boolean forestComponentAt(
             State current, BiomeSource source, Climate.Sampler sampler, int x, int y, int z) {
         CellSample key = new CellSample(x, z, y);
@@ -234,19 +237,23 @@ public final class BiomeInjection {
         ComponentScan scan = scanForestComponent(source, sampler, x, y, z);
         // Fill the cache for the whole visited component, not just the sample that asked. Large forests otherwise
         // repeat the same 16-sample BFS for every one of their samples during chunk generation.
-        for (CellSample sample : scan.seen()) {
-            current.forestComponents.put(sample, scan.large());
-        }
-        if (current.forestComponents.size() > COMPONENT_CACHE_LIMIT) {
-            current.forestComponents.clear();
-        }
+        fillComponentCache(current.forestComponents, scan, COMPONENT_CACHE_LIMIT);
         return scan.large();
+    }
+
+    static void fillComponentCache(Map<CellSample, Boolean> cache, ComponentScan scan, int limit) {
+        for (CellSample sample : scan.seen()) {
+            cache.put(sample, scan.large());
+        }
+        if (cache.size() > limit) {
+            cache.clear();
+        }
     }
 
     /**
      * Whether the vanilla-forest 4-connected component at this sample has at least {@link #MIN_FOREST_COMPONENT}
      * samples. That removes 1-, 2- and 3-sample islands, so a converted magical patch is never an 8x8 or 12x12
-     * splotch. The search stops at the threshold and is only run once per sample thanks to the component cache.
+     * splotch. The search stops at the threshold, and every visited sample caches the result.
      */
     static boolean forestComponentIsLarge(
             BiomeSource source, Climate.Sampler sampler, int quartX, int quartY, int quartZ) {
@@ -254,15 +261,15 @@ public final class BiomeInjection {
     }
 
     /** Result of a component search: whether it reached the minimum, and every sample it visited. */
-    private record ComponentScan(boolean large, java.util.Set<CellSample> seen) {}
+    record ComponentScan(boolean large, Set<CellSample> seen) {}
 
     private static ComponentScan scanForestComponent(
             BiomeSource source, Climate.Sampler sampler, int quartX, int quartY, int quartZ) {
         boolean previous = RAW_SAMPLE.get();
         RAW_SAMPLE.set(true);
         try {
-            java.util.Set<CellSample> seen = new java.util.HashSet<>();
-            java.util.ArrayDeque<CellSample> queue = new java.util.ArrayDeque<>();
+            Set<CellSample> seen = new HashSet<>();
+            ArrayDeque<CellSample> queue = new ArrayDeque<>();
             CellSample origin = new CellSample(quartX, quartZ, quartY);
             seen.add(origin);
             queue.add(origin);
