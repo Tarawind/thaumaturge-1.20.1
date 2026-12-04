@@ -73,8 +73,9 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 * **Worldgen.** Magical Forest, Tainted Lands and Magical Forest Caves are injected into the overworld's multi-noise
   source using the 1.21.1 reference's 500-block region cells, with surface weights retuned for a whole-cell
   conversion. A magical cell whose feature point is inland temperate converts its whole surface land area, so one
-  cell is one contiguous patch about the size of a vanilla forest; water, rivers, beaches and caves stay vanilla, and
-  a three-of-four-neighbour rule keeps four-block islets and one-wide riverbank spits from becoming magical. The
+  cell is one patch about the size of a vanilla forest; water, rivers and beaches stay vanilla, the surface rule does
+  not touch caves, and a three-of-four-neighbour rule plus a 512-sample minimum component keeps four-block islets and
+  one-wide riverbank spits from becoming magical. The
   Eldritch Ring generates naturally, and chest and mob loot modifiers append their tables without re-entering Forge's
   global loot hook.
 

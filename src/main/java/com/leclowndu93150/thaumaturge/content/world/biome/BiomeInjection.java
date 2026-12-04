@@ -126,8 +126,8 @@ public final class BiomeInjection {
     /** Upper bound on the surface-sample cache used by the neighbour test. */
     private static final int SURFACE_CACHE_LIMIT = 131_072;
 
-    /** A converted magical component smaller than this (128 samples, 45x45 blocks) is a speck and stays vanilla. */
-    private static final int MIN_MAGICAL_COMPONENT = 128;
+    /** A converted magical component smaller than this (512 samples, about 90x90 blocks) is a strip and stays vanilla. */
+    private static final int MIN_MAGICAL_COMPONENT = 512;
 
     /** Upper bound on the magical-component cache. */
     private static final int MAGICAL_COMPONENT_CACHE_LIMIT = 131_072;
