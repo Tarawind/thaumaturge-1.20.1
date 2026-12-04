@@ -106,9 +106,16 @@ public final class BiomeInjection {
     /**
      * Cave biomes start at depth 0.2. The top few blocks of a column are solid and sit just past 0.1, and the game
      * samples the surface section slightly below the top block, so 0.1 left one-cell holes of vanilla biome in a
-     * converted patch; 0.19 includes the surface shell and still stops below the cave band.
+     * converted patch; 0.3 includes the surface shell and still stops below most of the cave band.
      */
-    private static final long MAX_SURFACE_DEPTH = Climate.quantizeCoord(0.19F);
+    private static final long MAX_SURFACE_DEPTH = Climate.quantizeCoord(0.3F);
+
+    /**
+     * Depth above the surface that still counts as the surface shell. Without a lower bound the air far above a
+     * valley counted as a convertible neighbour for a peak sample, which is how a four-block magical dot appeared on
+     * sharp peaks; -0.2 covers the couple of blocks a surface section is sampled above its terrain.
+     */
+    private static final long MIN_SURFACE_DEPTH = Climate.quantizeCoord(-0.2F);
 
     /** Set while the vanilla source is sampled for a component search; stops the replacement recursing. */
     private static final ThreadLocal<Boolean> RAW_SAMPLE = ThreadLocal.withInitial(() -> false);
@@ -126,8 +133,18 @@ public final class BiomeInjection {
     /** Upper bound on the surface-sample cache used by the neighbour test. */
     private static final int SURFACE_CACHE_LIMIT = 131_072;
 
-    /** A converted magical component smaller than this (512 samples, about 90x90 blocks) is a strip and stays vanilla. */
+    /** A converted magical component smaller than this (512 columns, about 90x90 blocks) is a strip and stays vanilla. */
     private static final int MIN_MAGICAL_COMPONENT = 512;
+
+    /** Quart y range of the overworld: build height 320 down to -64. */
+    private static final int TOP_QUART = 79;
+    private static final int BOTTOM_QUART = -16;
+
+    /** No surface quart cell in the column: void, or a depth that never enters the surface band. */
+    static final int NO_TOP = Integer.MIN_VALUE;
+
+    /** Upper bound on the per-column surface caches. */
+    private static final int COLUMN_CACHE_LIMIT = 262_144;
 
     /** Upper bound on the magical-component cache. */
     private static final int MAGICAL_COMPONENT_CACHE_LIMIT = 131_072;
@@ -222,17 +239,21 @@ public final class BiomeInjection {
         if (region != Region.MAGICAL || current.magicalForest == null) {
             return null;
         }
-        // One magical cell is one biome: if its feature point is inland temperate, every surface land sample in the
-        // cell converts, whatever the original surface biome was. The patch is the cell's land, not the temperate
-        // part of a forest shape, so there are no climate-boundary holes or one-sample corners inside it.
-        if (!cellIsTemperate(current, cell, sampler, y) || !isConvertibleSample(current, source, sampler, x, y, z)) {
+        // One magical cell is one biome: if its feature point is inland temperate, the top surface cell of every
+        // land column in the cell becomes magical forest, whatever the original surface biome was. The column's top
+        // is found from the climate depth, so the decision does not depend on the y the sample happens to be taken
+        // at; the stored surface map is coherent instead of gaining a dot wherever a section sampled above its
+        // neighbours.
+        if (!cellIsTemperate(current, cell, sampler, y)
+                || surfaceTop(current, sampler, x, z) != y
+                || !isConvertibleColumn(current, source, sampler, cell, x, z)) {
             return null;
         }
-        // A sample also needs three of its four horizontal neighbours, and the converted component it belongs to
-        // must be large. The neighbour rule removes one-wide spits and boundary slivers; the component rule removes
-        // islets that a one-wide land bridge props up with three land neighbours but that never converts as a whole.
-        return hasThreeConvertibleNeighbours(current, source, sampler, cell, x, y, z)
-                        && magicalComponentAt(current, source, sampler, cell, x, y, z)
+        // A column also needs three of its four horizontal neighbours to be convertible columns of the same cell,
+        // and the converted column component must be large: a two-column peak cluster is its own tiny component and
+        // never converts, while the cell's forest-sized land is far above the minimum.
+        return hasThreeConvertibleColumns(current, source, sampler, cell, x, z)
+                        && magicalColumnComponentAt(current, source, sampler, cell, x, z)
                 ? current.magicalForest
                 : null;
     }
@@ -345,6 +366,145 @@ public final class BiomeInjection {
     }
 
     /**
+     * The top surface quart cell of a column: the highest quart y whose depth is in the surface band and whose quart
+     * above is out of it. A biome source only sees 3D samples, so the column height has to come from the climate
+     * depth; caching it is what makes the surface rule y-independent and keeps the stored surface map coherent.
+     */
+    static int surfaceTop(State current, Climate.Sampler sampler, int x, int z) {
+        long key = columnKey(x, z);
+        Integer cached = current.columnTops.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        int top = NO_TOP;
+        for (int qy = TOP_QUART; qy >= BOTTOM_QUART; qy -= 4) {
+            if (sampler.sample(x, qy, z).depth() < 0) {
+                continue;
+            }
+            for (int candidate = Math.min(qy + 3, TOP_QUART); candidate >= qy; candidate--) {
+                if (sampler.sample(x, candidate, z).depth() >= 0
+                        && sampler.sample(x, candidate + 1, z).depth() < 0) {
+                    top = candidate;
+                    break;
+                }
+            }
+            break;
+        }
+        Integer raced = current.columnTops.putIfAbsent(key, top);
+        if (current.columnTops.size() > COLUMN_CACHE_LIMIT) {
+            current.columnTops.clear();
+        }
+        return raced != null ? raced : top;
+    }
+
+    /**
+     * Whether a column would become magical forest if its cell qualified: it has a surface quart in the band, its
+     * original biome at that quart is land (not ocean, river or beach) and it belongs to the cell. The answer does
+     * not depend on the y of the sample that asks, so neighbouring columns are compared surface to surface.
+     */
+    static boolean isConvertibleColumn(
+            State current, BiomeSource source, Climate.Sampler sampler, Cell cell, int x, int z) {
+        long key = columnKey(x, z);
+        Boolean cached = current.convertibleColumns.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        int top = surfaceTop(current, sampler, x, z);
+        boolean convertible = top != NO_TOP
+                && cellAt(x * 4, z * 4, current.seed).equals(cell)
+                && !isWater(rawSample(source, sampler, x, top, z));
+        Boolean raced = current.convertibleColumns.putIfAbsent(key, convertible);
+        if (current.convertibleColumns.size() > COLUMN_CACHE_LIMIT) {
+            current.convertibleColumns.clear();
+        }
+        return raced != null ? raced : convertible;
+    }
+
+    /** At least three of the four horizontal neighbour columns must be convertible columns of the same cell. */
+    private static boolean hasThreeConvertibleColumns(
+            State current, BiomeSource source, Climate.Sampler sampler, Cell cell, int x, int z) {
+        int convertible = 0;
+        for (int direction = 0; direction < 4 && convertible < 3; direction++) {
+            int nx = direction == 0 ? x + 1 : direction == 1 ? x - 1 : x;
+            int nz = direction == 2 ? z + 1 : direction == 3 ? z - 1 : z;
+            if (isConvertibleColumn(current, source, sampler, cell, nx, nz)) {
+                convertible++;
+            }
+        }
+        return convertible >= 3;
+    }
+
+    /**
+     * Whether the converted column component this column belongs to has at least {@link #MIN_MAGICAL_COMPONENT}
+     * columns. The component is built from columns, not samples, so a peak cluster whose columns share one quart y
+     * cannot borrow the neighbouring valley's area: a two-column dot is its own small component and stays vanilla.
+     */
+    private static boolean magicalColumnComponentAt(
+            State current, BiomeSource source, Climate.Sampler sampler, Cell cell, int x, int z) {
+        long key = columnKey(x, z);
+        Boolean cached = current.magicalColumns.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        Set<Column> seen = new HashSet<>();
+        boolean large = scanColumnComponent(
+                new Column(x, z),
+                MIN_MAGICAL_COMPONENT,
+                column -> isConvertibleColumn(current, source, sampler, cell, column.x(), column.z())
+                        && hasThreeConvertibleColumns(
+                                current, source, sampler, cell, column.x(), column.z()),
+                seen);
+        for (Column column : seen) {
+            current.magicalColumns.put(columnKey(column.x(), column.z()), large);
+        }
+        if (current.magicalColumns.size() > COLUMN_CACHE_LIMIT) {
+            current.magicalColumns.clear();
+        }
+        return large;
+    }
+
+    /**
+     * BFS over one connected component of a 4-neighbour column grid, stopping once {@code threshold} columns were
+     * visited; {@code seen} receives every column the search reached. Package-visible so the minimum-size rule can
+     * be tested on a plain grid without a biome source.
+     */
+    static boolean scanColumnComponent(
+            Column origin, int threshold, Predicate<Column> converted, Set<Column> seen) {
+        ArrayDeque<Column> queue = new ArrayDeque<>();
+        seen.add(origin);
+        queue.add(origin);
+        while (!queue.isEmpty() && seen.size() < threshold) {
+            Column column = queue.poll();
+            for (int direction = 0; direction < 4; direction++) {
+                Column neighbour = new Column(
+                        direction == 0 ? column.x() + 1 : direction == 1 ? column.x() - 1 : column.x(),
+                        direction == 2 ? column.z() + 1 : direction == 3 ? column.z() - 1 : column.z());
+                if (seen.contains(neighbour) || !converted.test(neighbour)) {
+                    continue;
+                }
+                seen.add(neighbour);
+                queue.add(neighbour);
+                if (seen.size() >= threshold) {
+                    break;
+                }
+            }
+        }
+        return seen.size() >= threshold;
+    }
+
+    /** Reads the original biome without letting the replacement recurse. */
+    private static Holder<Biome> rawSample(
+            BiomeSource source, Climate.Sampler sampler, int x, int y, int z) {
+        boolean previous = RAW_SAMPLE.get();
+        RAW_SAMPLE.set(true);
+        try {
+            return source.getNoiseBiome(x, y, z, sampler);
+        } finally {
+            RAW_SAMPLE.set(previous);
+        }
+    }
+
+    /**
      * Whether the cell's feature point lies in the temperate land niche. The cell gate uses the same boundaries as the
      * per-sample test, so a magical patch always contains its cell's feature point and cannot be a corner sliver of a
      * mostly ocean or desert cell. The 2D climate parameters do not depend on height, so any quart height gives the
@@ -369,9 +529,9 @@ public final class BiomeInjection {
         return raced != null ? raced : temperate;
     }
 
-    /** The surface shell (including the top solid block); cave and deep-dark samples are left alone. */
+    /** The surface shell (including the top solid block); air far above it and cave/deep-dark samples are left alone. */
     static boolean isSurface(Climate.TargetPoint point) {
-        return point.depth() <= MAX_SURFACE_DEPTH;
+        return point.depth() >= MIN_SURFACE_DEPTH && point.depth() <= MAX_SURFACE_DEPTH;
     }
 
     /**
@@ -539,6 +699,10 @@ public final class BiomeInjection {
         return ((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL);
     }
 
+    private static long columnKey(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+    }
+
     private static double signedUnit(int x, int z, int salt, long seed) {
         return unit(x, z, salt, seed) * 2.0 - 1.0;
     }
@@ -588,6 +752,9 @@ public final class BiomeInjection {
     /** Cache key for a forest component: one biome sample. */
     record CellSample(int x, int z, int y) {}
 
+    /** One surface column; its top quart is found from the depth, so the key does not carry a y. */
+    record Column(int x, int z) {}
+
     /** A replacement target and the share of the cell value range its regions take. */
     enum Target {
         FOREST(FOREST_MAGICAL_WEIGHT, FOREST_TAINTED_WEIGHT),
@@ -611,6 +778,9 @@ public final class BiomeInjection {
         final @Nullable Holder<Biome> magicalForestCaves;
         final @Nullable Holder<Biome> taintedLands;
         final Map<Long, Boolean> temperateCells = new ConcurrentHashMap<>();
+        final Map<Long, Integer> columnTops = new ConcurrentHashMap<>();
+        final Map<Long, Boolean> convertibleColumns = new ConcurrentHashMap<>();
+        final Map<Long, Boolean> magicalColumns = new ConcurrentHashMap<>();
         final Map<CellSample, Boolean> surfaceSamples = new ConcurrentHashMap<>();
         final Map<CellSample, Boolean> magicalComponents = new ConcurrentHashMap<>();
         final Map<CellSample, Boolean> forestComponents = new ConcurrentHashMap<>();

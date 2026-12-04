@@ -13,7 +13,7 @@ Distribution limits are explained below and are not optional.
 | Java | 17 |
 | Python | 3.x — runs the `verifyHookOverrides` checker during `build` |
 | Mod id | `thaumaturge` |
-| Version | 1.1.26 |
+| Version | 1.1.27 |
 | Curios | optional, 5.14.x — enables the curio slot items (goggles, curiosity band, hover harness) |
 | JEI | optional — nine recipe categories register when it is installed |
 | Jade | optional |
@@ -74,9 +74,10 @@ under [Known differences](#known-differences-and-issues) instead of being silent
   source using the 1.21.1 reference's 500-block region cells, with surface weights retuned for a whole-cell
   conversion. A magical cell whose feature point is inland temperate converts its whole surface land area, so one
   cell is one patch about the size of a vanilla forest; water, rivers and beaches stay vanilla, the surface rule does
-  not touch caves, and a three-of-four-neighbour rule plus a 512-sample minimum component keeps four-block islets and
-  one-wide riverbank spits from becoming magical. A cell whose land never reaches 512 connected samples stays vanilla,
-  so a cell split by wide rivers produces no patch at all. The
+  not touch caves, and the rule works per surface column: each column's top quart is found from the climate depth,
+  only that column's own top sample converts, and a three-of-four-column rule plus a 512-column minimum component
+  keeps four-block islets and one-wide riverbank spits from becoming magical. A cell whose land never reaches 512
+  connected columns stays vanilla, so a cell split by wide rivers produces no patch at all. The
   Eldritch Ring generates naturally, and chest and mob loot modifiers append their tables without re-entering Forge's
   global loot hook.
 
@@ -85,10 +86,10 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 * Biome injection only reaches the overworld's actual multi-noise source; custom dimensions that reuse vanilla forest
   biomes are not modified. Region boundaries differ from a 1.21.1 world with the same seed because the reference's
   Lithostitched domain-shift noise is not reproduced.
-* A 4-block magical sample can still appear on a sharp peak or ridge where the surface section samples a different
-  height than its neighbours: the biome source is asked for 3D samples, not a column's surface height, so the same
-  column can convert at one y and not another. Two checks on seed 42424242 had none in one 1024x1024 window and four
-  1- to 3-sample dots in a second 512x512 window.
+* A 4x4 cell can still sit on a vertical cliff face: the climate depth surface is the grass ledge at the top, and
+  the stone blocks of the wall are underground by that measure, so they stay vanilla. That is a vertical wall, not a
+  horizontal biome patch; converting it would mean converting caves. Two checks on seed 42424242 found none in one
+  1024x1024 window and one cliff ledge in a second 512x512 window.
 * Worlds created on 1.1.11 with mana pods at age 4-7 may load those pods at an earlier age: the pod now has four ages.
   Break and replant an old pod if it looks stuck.
 * A world created before 1.1.6 that already contains a zero-slot labyrinth should retire or reset that maze; the zero
@@ -110,7 +111,7 @@ accepts either `python3` or `python` and fails with a named message if neither i
 ```bash
 export JAVA_HOME=/path/to/jdk-17
 ./gradlew build
-# release jar: build/libs/thaumaturge-1.1.26-1.20.1.jar
+# release jar: build/libs/thaumaturge-1.1.27-1.20.1.jar
 ```
 
 The release jar never contains the debug tooling. A development jar with the in-game harness is built separately and
@@ -118,7 +119,7 @@ must not be distributed:
 
 ```bash
 ./gradlew build -Pdebug
-# build/libs/thaumaturge-1.1.26-1.20.1-debug.jar
+# build/libs/thaumaturge-1.1.27-1.20.1-debug.jar
 ```
 
 `./gradlew runClient` and `./gradlew runServer` start a development client/server in `run/`.

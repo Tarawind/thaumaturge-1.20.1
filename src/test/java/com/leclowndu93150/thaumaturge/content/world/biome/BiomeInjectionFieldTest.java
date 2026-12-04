@@ -211,8 +211,77 @@ class BiomeInjectionFieldTest {
     void undergroundIsNotSurfaceLand() {
         // Only the surface shell converts, at every climate: a cave sample is never magical forest.
         assertTrue(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.0F)));
+        assertTrue(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, -0.15F)));
         assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.5F)));
-        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.2F)));
+        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.35F)));
+        // Air far above the terrain is not the surface either: without this bound a peak sample counted the air
+        // above a valley as convertible neighbours, which is how a four-block magical dot appeared on peaks.
+        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, -0.5F)));
+        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.4F)));
+    }
+
+    @Test
+    void aTwoColumnPeakClusterIsBelowTheMagicalComponentMinimum() {
+        // A peak cluster is a few columns whose tops share one quart y; because the component is built from columns,
+        // it cannot borrow the valley's area and the cluster never converts.
+        Set<BiomeInjection.Column> land = new HashSet<>();
+        land.add(new BiomeInjection.Column(0, 0));
+        land.add(new BiomeInjection.Column(0, 1));
+        land.add(new BiomeInjection.Column(1, 1));
+        assertFalse(columnComponent(land, 0, 0, 512));
+    }
+
+    @Test
+    void aTwentyThreeColumnSquareIsALargeComponent() {
+        Set<BiomeInjection.Column> land = new HashSet<>();
+        for (int x = 0; x < 23; x++) {
+            for (int z = 0; z < 23; z++) {
+                land.add(new BiomeInjection.Column(x, z));
+            }
+        }
+        assertTrue(columnComponent(land, 0, 0, 512));
+    }
+
+    @Test
+    void aOneWideColumnBridgeDoesNotSaveASmallIsland() {
+        Set<BiomeInjection.Column> land = new HashSet<>();
+        for (int x = 0; x < 2; x++) {
+            for (int z = 0; z < 2; z++) {
+                land.add(new BiomeInjection.Column(x, z));
+            }
+        }
+        for (int x = 2; x <= 30; x++) {
+            land.add(new BiomeInjection.Column(x, 0));
+        }
+        for (int x = 30; x < 53; x++) {
+            for (int z = -11; z <= 11; z++) {
+                land.add(new BiomeInjection.Column(x, z));
+            }
+        }
+        assertFalse(columnComponent(land, 0, 0, 512), "an islet propped up by a one-wide bridge stays below the minimum");
+        assertTrue(columnComponent(land, 40, 0, 512), "the mainland is large");
+    }
+
+    private static boolean columnComponent(Set<BiomeInjection.Column> land, int x, int z, int threshold) {
+        Set<BiomeInjection.Column> seen = new HashSet<>();
+        return BiomeInjection.scanColumnComponent(
+                new BiomeInjection.Column(x, z), threshold, column -> supportedColumns(land, column), seen);
+    }
+
+    /** Land plus the 3-of-4 same-cell neighbour rule, on a column grid. */
+    private static boolean supportedColumns(Set<BiomeInjection.Column> land, BiomeInjection.Column column) {
+        if (!land.contains(column)) {
+            return false;
+        }
+        int neighbours = 0;
+        for (int direction = 0; direction < 4; direction++) {
+            int nx = direction == 0 ? column.x() + 1 : direction == 1 ? column.x() - 1 : column.x();
+            int nz = direction == 2 ? column.z() + 1 : direction == 3 ? column.z() - 1 : column.z();
+            if (land.contains(new BiomeInjection.Column(nx, nz))) {
+                neighbours++;
+            }
+        }
+        return neighbours >= 3;
     }
 
     @Test

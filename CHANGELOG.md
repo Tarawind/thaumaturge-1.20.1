@@ -1,7 +1,24 @@
 # Thaumaturge 1.20.1 - version reference
 
 Bump `version` in `build.gradle` (it becomes `mod_version` in `mods.toml`) for every significant change, rebuild the
-release jar and add an entry here. The current jar is `thaumaturge-1.1.26-1.20.1.jar`, built against Forge 47.4.10.
+release jar and add an entry here. The current jar is `thaumaturge-1.1.27-1.20.1.jar`, built against Forge 47.4.10.
+
+## 1.1.27 - 2026-12-04
+
+- Magical Forest no longer leaves four-block dots on sharp peaks and cliffs. The rule works per surface column: the
+  column's top quart is found from the climate depth, only that column's own top sample converts, and the neighbour
+  and minimum-component tests count columns instead of samples. A two-column peak cluster is its own tiny component
+  and stays vanilla, while the cell's forest-sized land converts. This replaces the per-sample depth band of 1.1.26.
+- Verified on a fresh world (seed 42424242), post-stop surface scans. Window around cell (4,1): exactly two patches of
+  5,997 and 2,995 samples (348x488 and 276x372 blocks), no smaller patches. Window around cell (2,-1): patches of
+  7,846, 2,427 and 470 samples (408x412, 288x192 and 188x128 blocks) plus one 4x4 grass ledge on a vertical stone
+  cliff; the stone wall is underground by the depth measure and stays vanilla. Stored-biome scans at y=30 and y=0
+  found zero magical forest samples in both windows, so caves stay vanilla.
+- `/locate biome thaumaturge:magical_forest` on that world returns a patch 1,114 blocks from spawn.
+- 582 tests green, 0 failures (three new column-component tests).
+- Existing chunks keep their biomes; the change applies to chunks generated from 1.1.27 on.
+- Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 3ceab81ea51c60b4c13aa36c45be40c90eda2e9bdfbdd2f083f2e04f3e173013,
+  34,740,682 bytes).
 
 ## 1.1.26 - 2026-12-04
 
