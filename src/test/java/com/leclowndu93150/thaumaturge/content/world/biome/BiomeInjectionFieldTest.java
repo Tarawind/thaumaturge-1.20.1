@@ -229,6 +229,21 @@ class BiomeInjectionFieldTest {
         assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, westernForest, null));
     }
 
+    @Test
+    void onlyTheFourReplacementTargetsPassTheEarlyFilter() {
+        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("lush_caves")));
+        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("beach")));
+        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("forest")));
+        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("flower_forest")));
+        assertFalse(BiomeInjection.isReplacementTarget(biomeKey("plains")));
+        assertFalse(BiomeInjection.isReplacementTarget(biomeKey("river")));
+        assertFalse(BiomeInjection.isReplacementTarget(null));
+    }
+
+    private static ResourceKey<Biome> biomeKey(String path) {
+        return ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(path));
+    }
+
     /** A cell whose feature point is at least 160 blocks inside the cell in all four directions. */
     private static BiomeInjection.Cell cellWithMargin() {
         for (int cellX = -8; cellX <= 8; cellX++) {

@@ -147,13 +147,9 @@ public final class BiomeInjection {
             return null;
         }
         ResourceKey<Biome> key = original.unwrapKey().orElse(null);
-        // Most samples are plains, oceans, deserts and so on. Reject them before reading the server state or
-        // computing a 500-block Voronoi cell; only the four replacement targets need either.
-        if (key == null
-                || !key.equals(LUSH_CAVES)
-                        && !key.equals(BEACH)
-                        && !key.equals(FOREST)
-                        && !key.equals(FLOWER_FOREST)) {
+        // Most samples are plains, oceans, deserts and so on. Reject them before computing a 500-block Voronoi cell;
+        // only the four replacement targets need one.
+        if (!isReplacementTarget(key)) {
             return null;
         }
         State current = state();
@@ -193,6 +189,14 @@ public final class BiomeInjection {
             return null;
         }
         return target;
+    }
+
+    static boolean isReplacementTarget(ResourceKey<Biome> key) {
+        return key != null
+                && (key.equals(LUSH_CAVES)
+                        || key.equals(BEACH)
+                        || key.equals(FOREST)
+                        || key.equals(FLOWER_FOREST));
     }
 
     /**

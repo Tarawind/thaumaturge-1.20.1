@@ -10,14 +10,17 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.25-1.20.1
   cost for nothing. Non-target biomes now return before any cell math; only the four targets need a cell. The
   connected-component cache also stores the whole component the BFS visited instead of only the sample that asked,
   so a large forest no longer repeats the same 16-sample search for every one of its samples.
-- Measured on the same fresh worlds with the same 289-chunk force-load: 38.0 seconds on 1.1.24, then 25.3 and 25.5
-  seconds on two 1.1.25 runs (same machine). Both servers stayed alive, saved, and logged no ERROR/FATAL or watchdog.
-- No biome behaviour change: the post-stop stored scans have patches [1913, 286, 89] and [1912, 286, 89], 0 one-sample
-  patches and 0 interior samples without a magical neighbour. 572 tests green.
+- This is a work-reduction change, not a timed benchmark. The 289-chunk RCON force-load was dominated by command-queue
+  delay and the fixed 25-second save pause: all three runs took about 27 seconds from the first `Marked chunk` line to
+  `Saved the game`, so the differing shell times do not measure generation. Both 1.1.25 servers stayed alive, saved,
+  and logged no ERROR/FATAL or watchdog.
+- No behavioral regression observed. Post-stop stored scans have the same patch structure (patches [1913, 286, 89],
+  [1912, 286, 89] and [1916, 287, 89]); every run has 0 one-sample patches and 0 interior samples without a magical
+  neighbour. A few edge samples vary between runs, including two 1.1.25 runs with the same seed and jar, so the scan is
+  not a bit-for-bit determinism oracle. 573 tests green.
 - Release jar `thaumaturge-1.1.25-1.20.1.jar`
-  (sha256 ebc45f115e296f5bf590abde67ddcac9b9384d2080565be83af10d8e2a44ae24, 34,737,425 bytes) copied to the Desktop.
-- Published source: `Tarawind/thaumaturge-1.20.1` at `bddcbc8`; repository build sha256
-  `2a6613f12cd7fba115c608e940416afeb8ddedc7c01aa658484a98c9014efc5b`, 572 tests green.
+  (sha256 f0e7db4aa1acea20bd73fb2ee960b069c19dd459fc92b3cc7e35e76ec01abac0, 34,737,521 bytes) copied to the Desktop.
+- Published source: `Tarawind/thaumaturge-1.20.1` at `COMMIT`; repository build sha256 `GH_SHA`, 573 tests green.
 
 ## 1.1.24 - 2026-12-04
 
