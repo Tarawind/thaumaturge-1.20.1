@@ -15,12 +15,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import org.junit.jupiter.api.Test;
 
 /**
- * The injected biomes have to use the 1.21.1 reference's Lithostitched regions, not an arbitrary noise field: 500-block
- * cells and the reference weights (default 100, magical 60, tainted 10). These assertions measure the resulting cell
- * size and share of each replacement, which is what a player sees as a biome.
+ * The injected biomes use the 1.21.1 reference's Lithostitched region field: 500-block cells and one value per cell.
+ * These assertions measure the cell size, the share of each region and the climate niche that decides whether a
+ * magical cell converts, which is what a player sees as a biome.
  */
 class BiomeInjectionFieldTest {
     private static final int SAMPLES = 512;
@@ -90,9 +91,9 @@ class BiomeInjectionFieldTest {
     }
 
     @Test
-    void forestUsesTheReferenceRegionShares() {
-        // Sample block positions a cell apart over 200,000 blocks; sampling inside one 500-block cell would only
-        // repeat that one cell's value and make this share meaningless.
+    void magicalSurfaceCellsAreAFewPercentOfTheWorld() {
+        // A whole-cell conversion covers the cell's land, not just its forest, so the surface weight is scaled down
+        // from the reference's 60 to keep magical forest an uncommon biome instead of replacing most forests.
         int magical = 0;
         int tainted = 0;
         int total = 0;
@@ -108,14 +109,14 @@ class BiomeInjectionFieldTest {
         }
         double magicalShare = magical / (double) total;
         double taintedShare = tainted / (double) total;
-        // 60/170 = 0.353 and 10/170 = 0.059. Wide tolerances keep this deterministic while proving the mapping.
-        assertTrue(magicalShare > 0.30 && magicalShare < 0.41, "magical share " + magicalShare);
-        assertTrue(taintedShare > 0.03 && taintedShare < 0.09, "tainted share " + taintedShare);
-        assertTrue(taintedShare < magicalShare, "tainted lands must be rarer than magical forest");
+        // 10/115 = 0.087 for magical surface cells, 5/115 = 0.043 for tainted forests.
+        assertTrue(magicalShare > 0.075 && magicalShare < 0.100, "magical share " + magicalShare);
+        assertTrue(taintedShare > 0.035 && taintedShare < 0.052, "tainted share " + taintedShare);
+        assertTrue(taintedShare < magicalShare, "tainted lands must stay rarer than magical forest");
     }
 
     @Test
-    void beachCanOnlyBeTaintedAndCavesOnlyMagical() {
+    void beachAndCavesKeepTheReferenceShares() {
         int beachTainted = 0;
         int beachMagical = 0;
         int cavesMagical = 0;
@@ -148,49 +149,70 @@ class BiomeInjectionFieldTest {
     }
 
     @Test
-    void magicalAndTaintedDecisionsComeFromOneRegionValue() {
-        // The reference region manager samples one density function for every biome. If each target had a separate
-        // salt, a beach could be tainted in a cell where the forest is still default; that must never happen.
+    void regionsStayNestedAsInTheReference() {
+        // One region value drives every target. A cell that is magical for forests must also be magical for lush
+        // caves, and a cell that is tainted for forests must also be tainted for beaches: the narrower bands are
+        // contained in the wider ones, so two targets can never disagree about a cell's family.
         for (int z = -100_000; z <= 100_000; z += 1_000) {
             for (int x = -100_000; x <= 100_000; x += 1_000) {
                 BiomeInjection.Region forest = BiomeInjection.regionFor(BiomeInjection.Target.FOREST, x, z, SEED);
                 BiomeInjection.Region beach = BiomeInjection.regionFor(BiomeInjection.Target.BEACH, x, z, SEED);
                 BiomeInjection.Region caves =
                         BiomeInjection.regionFor(BiomeInjection.Target.LUSH_CAVES, x, z, SEED);
-                if (beach == BiomeInjection.Region.TAINTED) {
-                    assertFalse(
-                            forest == BiomeInjection.Region.DEFAULT,
-                            "beach tainted in a forest-default cell at " + x + "," + z);
+                if (forest == BiomeInjection.Region.MAGICAL) {
+                    assertEquals(
+                            BiomeInjection.Region.MAGICAL,
+                            caves,
+                            "forest magical but caves not magical at " + x + "," + z);
                 }
-                if (caves == BiomeInjection.Region.MAGICAL) {
-                    assertFalse(
-                            forest == BiomeInjection.Region.DEFAULT,
-                            "caves magical in a forest-default cell at " + x + "," + z);
+                if (forest == BiomeInjection.Region.TAINTED) {
+                    assertEquals(
+                            BiomeInjection.Region.TAINTED,
+                            beach,
+                            "forest tainted but beach not tainted at " + x + "," + z);
                 }
             }
         }
     }
 
     @Test
-    void aCellWithAFullForestIsConverted() {
-        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
-        assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, predicateSource((x, z) -> true), null));
-        assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, halfForestAtFeature(cell), null));
+    void temperateInlandCellCentresAreConvertible() {
+        // Temperature 0.2, humidity 0.0, continentalness 0.2: the niche vanilla forests occupy.
+        assertTrue(BiomeInjection.isTemperateCellCentre(point(0.2F, 0.0F, 0.2F, 0.0F)));
     }
 
     @Test
-    void aCellWithoutForestIsNotConverted() {
-        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
-        assertFalse(BiomeInjection.sampleCellForest(cell, SEED, 0, predicateSource((x, z) -> false), null));
+    void theCellCentreBoundariesThemselvesAreIncluded() {
+        assertTrue(BiomeInjection.isTemperateCellCentre(point(-0.15F, -0.35F, 0.03F, 0.0F)));
     }
 
     @Test
-    void aCellWithOnlyAForestSpeckIsNotConverted() {
-        // A single quart sample is a 4x4-block vanilla forest speck: the one-block dot players used to find in their
-        // maps. The old rule converted it whenever a real forest happened to lie 32 blocks away. Coverage is measured
-        // per cell now, and one sampled point cannot cover a quarter of a 500-block cell.
-        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
-        assertFalse(BiomeInjection.sampleCellForest(cell, SEED, 0, speckAtFeature(cell), null));
+    void desertsAreNotTemperateCellCentres() {
+        assertFalse(BiomeInjection.isTemperateCellCentre(point(0.2F, -0.6F, 0.2F, 0.0F)));
+    }
+
+    @Test
+    void oceansCoastsAndNearInlandAreNotCellCentres() {
+        // A magical cell has to be centred well inland, so its patch always surrounds the feature point with land
+        // instead of being a coastal strip or a lone island.
+        assertFalse(BiomeInjection.isTemperateCellCentre(point(0.2F, 0.0F, -0.5F, 0.0F)));
+        assertFalse(BiomeInjection.isTemperateCellCentre(point(0.2F, 0.0F, -0.15F, 0.0F)));
+        assertFalse(BiomeInjection.isTemperateCellCentre(point(0.2F, 0.0F, 0.0F, 0.0F)));
+        assertTrue(BiomeInjection.isTemperateCellCentre(point(0.2F, 0.0F, 0.1F, 0.0F)));
+    }
+
+    @Test
+    void frozenAndHotBiomesAreNotTemperateCellCentres() {
+        assertFalse(BiomeInjection.isTemperateCellCentre(point(-0.6F, 0.0F, 0.2F, 0.0F)));
+        assertFalse(BiomeInjection.isTemperateCellCentre(point(0.7F, 0.0F, 0.2F, 0.0F)));
+    }
+
+    @Test
+    void undergroundIsNotSurfaceLand() {
+        // Only the surface shell converts, at every climate: a cave sample is never magical forest.
+        assertTrue(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.0F)));
+        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.5F)));
+        assertFalse(BiomeInjection.isSurface(point(0.2F, 0.0F, 0.2F, 0.2F)));
     }
 
     @Test
@@ -223,17 +245,6 @@ class BiomeInjectionFieldTest {
     }
 
     @Test
-    void aForestAwayFromTheFeatureIsStillCounted() {
-        // The coverage grid spans 640 blocks (9x9 at 80-block spacing), so a forest offset from the feature point
-        // is still sampled instead of only a small patch centred on it. Use a cell with room on every side so the
-        // forest is inside that cell, not a neighbour's.
-        BiomeInjection.Cell cell = cellWithMargin();
-        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
-        BiomeSource westernForest = predicateSource((x, z) -> x <= featureX - 20);
-        assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, westernForest, null));
-    }
-
-    @Test
     void componentCacheStoresEveryVisitedSample() {
         Set<BiomeInjection.CellSample> seen = new HashSet<>();
         seen.add(new BiomeInjection.CellSample(1, 2, 3));
@@ -259,37 +270,14 @@ class BiomeInjectionFieldTest {
         assertTrue(cache.isEmpty());
     }
 
-    @Test
-    void onlyTheFourReplacementTargetsPassTheEarlyFilter() {
-        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("lush_caves")));
-        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("beach")));
-        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("forest")));
-        assertTrue(BiomeInjection.isReplacementTarget(biomeKey("flower_forest")));
-        assertFalse(BiomeInjection.isReplacementTarget(biomeKey("plains")));
-        assertFalse(BiomeInjection.isReplacementTarget(biomeKey("river")));
-        assertFalse(BiomeInjection.isReplacementTarget(null));
-    }
-
-    private static ResourceKey<Biome> biomeKey(String path) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(path));
-    }
-
-    /** A cell whose feature point is at least 160 blocks inside the cell in all four directions. */
-    private static BiomeInjection.Cell cellWithMargin() {
-        for (int cellX = -8; cellX <= 8; cellX++) {
-            for (int cellZ = -8; cellZ <= 8; cellZ++) {
-                BiomeInjection.Cell cell = BiomeInjection.cellAt(cellX * 500, cellZ * 500, SEED);
-                int featureX = BiomeInjection.featureBlockX(cell, SEED);
-                int featureZ = BiomeInjection.featureBlockZ(cell, SEED);
-                if (BiomeInjection.cellAt(featureX - 160, featureZ, SEED).equals(cell)
-                        && BiomeInjection.cellAt(featureX + 160, featureZ, SEED).equals(cell)
-                        && BiomeInjection.cellAt(featureX, featureZ - 160, SEED).equals(cell)
-                        && BiomeInjection.cellAt(featureX, featureZ + 160, SEED).equals(cell)) {
-                    return cell;
-                }
-            }
-        }
-        throw new AssertionError("no cell with a 160-block margin was found");
+    private static Climate.TargetPoint point(float temperature, float humidity, float continentalness, float depth) {
+        return new Climate.TargetPoint(
+                Climate.quantizeCoord(temperature),
+                Climate.quantizeCoord(humidity),
+                Climate.quantizeCoord(continentalness),
+                Climate.quantizeCoord(0.0F),
+                Climate.quantizeCoord(depth),
+                Climate.quantizeCoord(0.0F));
     }
 
     /** A source that reports forest exactly where the predicate says so. */
@@ -306,23 +294,11 @@ class BiomeInjectionFieldTest {
             }
 
             @Override
-            public Holder<Biome> getNoiseBiome(int x, int y, int z, net.minecraft.world.level.biome.Climate.Sampler sampler) {
+            public Holder<Biome> getNoiseBiome(
+                    int x, int y, int z, net.minecraft.world.level.biome.Climate.Sampler sampler) {
                 return forest.test(x, z) ? FOREST_HOLDER : PLAINS_HOLDER;
             }
         };
-    }
-
-    /** Forest in the half of the cell east of its feature point; a real forest covers part of a cell. */
-    private static BiomeSource halfForestAtFeature(BiomeInjection.Cell cell) {
-        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
-        return predicateSource((x, z) -> x >= featureX);
-    }
-
-    /** Forest only in the single quart sample at the cell's feature point: a 4x4-block speck. */
-    private static BiomeSource speckAtFeature(BiomeInjection.Cell cell) {
-        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
-        int featureZ = BiomeInjection.featureBlockZ(cell, SEED) >> 2;
-        return predicateSource((x, z) -> x == featureX && z == featureZ);
     }
 
     private static final HolderOwner<Biome> OWNER = new HolderOwner<>() {};

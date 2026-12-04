@@ -13,7 +13,7 @@ Distribution limits are explained below and are not optional.
 | Java | 17 |
 | Python | 3.x — runs the `verifyHookOverrides` checker during `build` |
 | Mod id | `thaumaturge` |
-| Version | 1.1.25 |
+| Version | 1.1.26 |
 | Curios | optional, 5.14.x — enables the curio slot items (goggles, curiosity band, hover harness) |
 | JEI | optional — nine recipe categories register when it is installed |
 | Jade | optional |
@@ -71,8 +71,12 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 * **Golems and casting.** Press assembly, seals, accessories, courier and combat behaviour, focus assembly and the
   casting paths are exercised by the in-game self-test.
 * **Worldgen.** Magical Forest, Tainted Lands and Magical Forest Caves are injected into the overworld's multi-noise
-  source using the 1.21.1 reference's 500-block region cells and weights. The Eldritch Ring generates naturally, and
-  chest and mob loot modifiers append their tables without re-entering Forge's global loot hook.
+  source using the 1.21.1 reference's 500-block region cells, with surface weights retuned for a whole-cell
+  conversion. A magical cell whose feature point is inland temperate converts its whole surface land area, so one
+  cell is one contiguous patch about the size of a vanilla forest; water, rivers, beaches and caves stay vanilla, and
+  a three-of-four-neighbour rule keeps four-block islets and one-wide riverbank spits from becoming magical. The
+  Eldritch Ring generates naturally, and chest and mob loot modifiers append their tables without re-entering Forge's
+  global loot hook.
 
 ## Known differences and issues
 
@@ -100,7 +104,7 @@ accepts either `python3` or `python` and fails with a named message if neither i
 ```bash
 export JAVA_HOME=/path/to/jdk-17
 ./gradlew build
-# release jar: build/libs/thaumaturge-1.1.25-1.20.1.jar
+# release jar: build/libs/thaumaturge-1.1.26-1.20.1.jar
 ```
 
 The release jar never contains the debug tooling. A development jar with the in-game harness is built separately and
@@ -108,7 +112,7 @@ must not be distributed:
 
 ```bash
 ./gradlew build -Pdebug
-# build/libs/thaumaturge-1.1.25-1.20.1-debug.jar
+# build/libs/thaumaturge-1.1.26-1.20.1-debug.jar
 ```
 
 `./gradlew runClient` and `./gradlew runServer` start a development client/server in `run/`.
