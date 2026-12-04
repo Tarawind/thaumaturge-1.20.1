@@ -18,6 +18,8 @@ Distribution limits are explained below and are not optional.
 | JEI | optional — nine recipe categories register when it is installed |
 | Jade | optional |
 
+See [`CHANGELOG.md`](CHANGELOG.md) for what changed in each version.
+
 ## Permission and distribution
 
 The upstream Thaumaturge License is All Rights Reserved. Section 3.1 requires prior written permission from the author

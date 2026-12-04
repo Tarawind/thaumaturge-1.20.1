@@ -1,6 +1,6 @@
 # Thaumaturge 1.20.1 - version reference
 
-Bump the version in `build.gradle` (`version` and `mod_version`) for every significant change, rebuild the
+Bump `version` in `build.gradle` (it becomes `mod_version` in `mods.toml`) for every significant change, rebuild the
 release jar and add an entry here. The current jar is `thaumaturge-1.1.21-1.20.1.jar`, built against Forge 47.4.10.
 
 ## 1.1.21 - 2026-12-03
@@ -10,8 +10,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.21-1.20.1
   `thermal_foundation-1.20.1-11.0.6.70.jar`) plus `cofh_core-1.20.1-11.0.2.56.jar`. 1.1.20 died with
   `BottlerRecipeManager.refresh(BottlerRecipeManager.java:226)` and the reported NPE; 1.1.21 reached
   `Done (11.538s)` on the same install with 0 ERROR/FATAL. The pack itself was not launched here. Thermal's fluid
-  encapsulator (`cofh.thermal.core.util.managers.machine.BottlerRecipeManager#refresh`) walks every flowing fluid in the registry,
-  resolves its source and runs `new ItemStack(still.getBucket())`. Flux goo's properties are never given a bucket
+  encapsulator (`cofh.thermal.core.util.managers.machine.BottlerRecipeManager#refresh`) walks every flowing fluid in the
+  registry, resolves its source and runs `new ItemStack(still.getBucket())`. Flux goo's properties are never given a bucket
   supplier (`TTFluids.props()` has no `.bucket(...)` call, and upstream 1.21.1 is the same even though the mod ships
   `thaumaturge:flux_goo_bucket`), and `BaseFlowingFluid.Properties#getBucket` answered `null`, so the NPE (`Cannot invoke
   "net.minecraft.world.level.ItemLike.m_5456_()" because "p_41604_" is null`) escaped from the tag update that runs
