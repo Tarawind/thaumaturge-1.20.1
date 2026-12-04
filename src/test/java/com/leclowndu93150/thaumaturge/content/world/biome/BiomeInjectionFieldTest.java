@@ -190,6 +190,35 @@ class BiomeInjectionFieldTest {
     }
 
     @Test
+    void aSingleForestSampleIsNotALargeComponent() {
+        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
+        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
+        int featureZ = BiomeInjection.featureBlockZ(cell, SEED) >> 2;
+        BiomeSource speck = predicateSource((x, z) -> x == featureX && z == featureZ);
+        assertFalse(BiomeInjection.forestComponentIsLarge(speck, null, featureX, 0, featureZ));
+    }
+
+    @Test
+    void aTwoSampleForestIslandIsNotALargeComponent() {
+        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
+        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
+        int featureZ = BiomeInjection.featureBlockZ(cell, SEED) >> 2;
+        BiomeSource island = predicateSource(
+                (x, z) -> x >= featureX && x <= featureX + 1 && z >= featureZ && z <= featureZ + 1);
+        assertFalse(BiomeInjection.forestComponentIsLarge(island, null, featureX, 0, featureZ));
+    }
+
+    @Test
+    void aSixteenSampleForestIsALargeComponent() {
+        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
+        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
+        int featureZ = BiomeInjection.featureBlockZ(cell, SEED) >> 2;
+        BiomeSource forest = predicateSource(
+                (x, z) -> x >= featureX && x < featureX + 4 && z >= featureZ && z < featureZ + 4);
+        assertTrue(BiomeInjection.forestComponentIsLarge(forest, null, featureX, 0, featureZ));
+    }
+
+    @Test
     void aForestAwayFromTheFeatureIsStillCounted() {
         // The coverage grid spans 480 blocks (7x7 at 80-block spacing), so a forest offset from the feature point
         // is still sampled instead of only a small patch centred on it. Use a cell with room on every side so the

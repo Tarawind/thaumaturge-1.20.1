@@ -9,39 +9,38 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1
   `minecraft:forest` and `minecraft:flower_forest` sample inside a magical or tainted cell. Vanilla's climate
   boundaries produce lone 4x4-block forest samples, and each one became an isolated 4x4 magical-forest dot in plains
   or beside a river.
-- The conversion decision is now made per 500-block Voronoi cell, not per sample. A cell is sampled on a 7x7 grid at
-  80-block spacing (480 blocks across) around its feature point; only points inside the cell count, and at least eight
-  of them must exist, at least three must be vanilla forest, and forest must be at least a quarter of the sampled
-  points. The answer is cached per cell and biome height, with a bounded cache.
+- The conversion decision is now made per 500-block Voronoi cell, not per sample. A cell is sampled on a 9x9 grid at
+  80-block spacing (640 blocks across, so a forest in a corner is seen even when the feature point sits near an edge);
+  only points inside the cell count, and at least eight of them must exist, at least three must be vanilla forest,
+  and forest must be at least a quarter of the sampled points. The answer is cached per cell and biome height, with a
+  bounded cache.
 - Every forest or flower-forest sample in a qualifying cell converts, so a forest patch is replaced as a whole and no
-  threshold can flip between neighbouring samples. A sample still needs one vanilla-forest 4-neighbour in the same
-  cell, or in a neighbouring cell of the same region whose coverage passes; because that neighbour converts too, a
-  lone 4x4 forest speck is rejected while real patches stay connected. The neighbour test is cached, so the added
-  worldgen work is one raw biome lookup per sample rather than a per-sample search.
+  threshold can flip between neighbouring samples. A sample also needs one vanilla-forest 4-neighbour in the same
+  cell, or in a neighbouring cell of the same region whose coverage passes, and it must belong to a connected
+  forest component of at least 16 samples. The component check rejects 1-, 2- and 3-sample islands, including the
+  8x8 and 12x12 splotches the earlier one-neighbour rule could still leave. The neighbour and component answers are
+  cached, so the added worldgen cost is one raw biome lookup per sample, not a per-sample search.
 - Rivers stay rivers. Converting them turned a river sample into an isolated magical dot whenever its bank was not
-  itself converted; leaving the river as a natural gap is cleaner than that. The per-sample coverage inset tried in
-  an intermediate build was also removed because it cut forest at cell edges into small islands.
-- The first per-sample version of this fix (3x3 solid forest plus two solid neighbours) fragmented large patches and
-  multiplied raw biome lookups until force-loading 289 chunks tripped the dedicated server's 60-second watchdog. The
-  cell-wide rule removes that cost: on the final jar the same force-load took 24 seconds, the server stayed alive,
-  saved cleanly and logged no ERROR/FATAL.
-- Live check on a fresh world (seed 1874414209, `world_biome_fix18`): `Done (42.542s)`, 0 ERROR/FATAL; 289 chunks
-  force-loaded around the first located magical forest. A 256x256 stored-biome scan at y=71, taken after
-  `save-all flush` and repeated after the server stopped, found 4225 samples, 2291 magical samples (54.2%) and three
-  patches of 1913, 289 and 89 samples. There were **zero one-sample patches and zero interior samples without a
-  magical neighbour**; the 89 patch is a separate real forest patch, not a dot. The 1.1.23 world on the same scan
-  had 290 hits in patches of 288, 1 and 1.
-- A fuzzy scan through `execute if biome` reports 2319 hits in patches [2212, 101, 1, 1, 1, 1, 1, 1]. Those six
+  itself converted; leaving the river as a natural gap is cleaner than that. The per-sample 32-block inset and the
+  3x3 solid-forest rule from intermediate builds were removed: the inset cut forest at cell edges into islands, and
+  the solid rule fragmented large patches while its raw biome lookups made a 289-chunk force-load trip the dedicated
+  server's 60-second watchdog.
+- Live check on a fresh world (seed 1874414209, `world_biome_fix19`): `Done (41.372s)`, 0 ERROR/FATAL. `locate biome`
+  found magical forest at [-688, 70, 320]; 289 chunks force-loaded in 37 seconds; `save-all flush` succeeded; the
+  server stayed alive with no watchdog and stopped cleanly. A 256x256 stored-biome scan at y=71, repeated after the
+  server stopped, found 4225 samples, 2286 magical samples (54.1%) and three patches of 1912, 285 and 89 samples.
+  There were **zero one-sample patches and zero interior samples without a magical neighbour**; the 89 patch is a
+  separate real forest patch, not a dot. The 1.1.23 world on the same scan had 290 hits in patches of 288, 1 and 1.
+- A fuzzy scan through `execute if biome` reports 2312 hits in patches [2204, 101, 1, 1, 1, 1, 1, 1, 1]. Those seven
   singles are biome-blending samples at stored patch edges, not chunk data; the stored scan is the authoritative one.
   `magical_forest_caves` and `tainted_lands` still locate and generate.
-- Tests: 569 green, 0 failures. `BiomeInjectionFieldTest` covers the 500-block cells and region shares, full/half/no
-  forest cells, a single 4x4 speck, and an off-centre forest that the wider coverage grid still samples.
+- Tests: 572 green, 0 failures. `BiomeInjectionFieldTest` covers the 500-block cells and region shares, full/half/no
+  forest cells, a single 4x4 speck, a 2-sample island, a 16-sample component and an off-centre forest that the wider
+  coverage grid still samples.
 - Existing chunks keep the biomes they were generated with. The fix applies to chunks generated from 1.1.24 onward;
   to repair an explored area, delete or regenerate those chunks (or explore beyond them).
 - Release jar `thaumaturge-1.1.24-1.20.1.jar`
-  (sha256 29f0b3435e2e9173c5df221f1c5dfb46807fcd1df5548b50f5c6b141fdb2eba1, 34,735,089 bytes) copied to the Desktop.
-  The repository tree's own build is sha256 2671619ff692176bbbf982a242eb38e00c5492d25b5f519c5f39346f3f7cd748 (569 tests
-  green there too); source and tests are published on `Tarawind/thaumaturge-1.20.1` at `4c23dd6`.
+  (sha256 1e6e190b0745d37623e26dc428e8afecf6d0799031a2fbc56d5316f0a7a0d7f5, copied to the Desktop).
 
 ## 1.1.23 - 2026-12-04
 

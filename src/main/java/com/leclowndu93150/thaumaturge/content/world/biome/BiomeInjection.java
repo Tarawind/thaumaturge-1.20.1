@@ -73,7 +73,7 @@ public final class BiomeInjection {
      * made once per cell and then applies to every forest sample in it, so a threshold can no longer flip from one
      * 4-block sample to the next and leave single-sample specks or fringes.
      */
-    private static final int[] CELL_SAMPLE_OFFSETS = {-240, -160, -80, 0, 80, 160, 240};
+    private static final int[] CELL_SAMPLE_OFFSETS = {-320, -240, -160, -80, 0, 80, 160, 240, 320};
 
     /** At least this many sampled points must fall inside the cell before its forest coverage is trusted. */
     private static final int CELL_MIN_SAMPLES = 8;
@@ -93,8 +93,14 @@ public final class BiomeInjection {
      */
     private static final int CELL_CACHE_LIMIT = 4096;
 
-    /** Upper bound on the raw forest-sample cache used by the one-sample connectivity check. */
+    /** Upper bound on the raw forest-sample cache used by connectivity and component checks. */
     private static final int FOREST_CACHE_LIMIT = 65_536;
+
+    /** Upper bound on the connected-component cache for forest samples. */
+    private static final int COMPONENT_CACHE_LIMIT = 65_536;
+
+    /** A forest component smaller than this is a tiny island and is not converted. */
+    private static final int MIN_FOREST_COMPONENT = 16;
 
     private static volatile @Nullable State state;
 
@@ -175,7 +181,8 @@ public final class BiomeInjection {
         if (target == null || !cellHasForest(current, cell, source, sampler, y)) {
             return null;
         }
-        if (!connectsToConvertedForest(current, cell, region, source, sampler, x, y, z)) {
+        if (!forestComponentAt(current, source, sampler, x, y, z)
+                || !connectsToConvertedForest(current, cell, region, source, sampler, x, y, z)) {
             return null;
         }
         return target;
@@ -204,6 +211,62 @@ public final class BiomeInjection {
         return raced != null ? raced : forest;
     }
 
+
+    /** Cached connected-component test; one BFS marks every sample it visits, so each component is scanned once. */
+    private static boolean forestComponentAt(
+            State current, BiomeSource source, Climate.Sampler sampler, int x, int y, int z) {
+        CellSample key = new CellSample(x, z, y);
+        Boolean cached = current.forestComponents.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        boolean large = forestComponentIsLarge(source, sampler, x, y, z);
+        Boolean raced = current.forestComponents.putIfAbsent(key, large);
+        if (current.forestComponents.size() > COMPONENT_CACHE_LIMIT) {
+            current.forestComponents.clear();
+        }
+        return raced != null ? raced : large;
+    }
+
+    /**
+     * Whether the vanilla-forest 4-connected component at this sample has at least {@link #MIN_FOREST_COMPONENT}
+     * samples. That removes 1-, 2- and 3-sample islands, so a converted magical patch is never an 8x8 or 12x12
+     * splotch. The search stops at the threshold and is only run once per sample thanks to the component cache.
+     */
+    static boolean forestComponentIsLarge(
+            BiomeSource source, Climate.Sampler sampler, int quartX, int quartY, int quartZ) {
+        boolean previous = RAW_SAMPLE.get();
+        RAW_SAMPLE.set(true);
+        try {
+            java.util.Set<CellSample> seen = new java.util.HashSet<>();
+            java.util.ArrayDeque<CellSample> queue = new java.util.ArrayDeque<>();
+            CellSample origin = new CellSample(quartX, quartZ, quartY);
+            seen.add(origin);
+            queue.add(origin);
+            while (!queue.isEmpty() && seen.size() < MIN_FOREST_COMPONENT) {
+                CellSample sample = queue.poll();
+                for (int direction = 0; direction < 4; direction++) {
+                    int nx = direction == 0 ? sample.x() + 1 : direction == 1 ? sample.x() - 1 : sample.x();
+                    int nz = direction == 2 ? sample.z() + 1 : direction == 3 ? sample.z() - 1 : sample.z();
+                    CellSample neighbour = new CellSample(nx, nz, quartY);
+                    if (seen.contains(neighbour)) {
+                        continue;
+                    }
+                    if (!isForest(source.getNoiseBiome(nx, quartY, nz, sampler))) {
+                        continue;
+                    }
+                    seen.add(neighbour);
+                    queue.add(neighbour);
+                    if (seen.size() >= MIN_FOREST_COMPONENT) {
+                        break;
+                    }
+                }
+            }
+            return seen.size() >= MIN_FOREST_COMPONENT;
+        } finally {
+            RAW_SAMPLE.set(previous);
+        }
+    }
 
     /**
      * Whether this forest sample has a vanilla-forest 4-neighbour in the same cell or a neighbouring cell of the same
@@ -433,6 +496,7 @@ public final class BiomeInjection {
         final @Nullable Holder<Biome> taintedLands;
         final Map<CellSample, Boolean> cellForest = new ConcurrentHashMap<>();
         final Map<CellSample, Boolean> forestSamples = new ConcurrentHashMap<>();
+        final Map<CellSample, Boolean> forestComponents = new ConcurrentHashMap<>();
 
         State(MinecraftServer server) {
             this.server = server;
