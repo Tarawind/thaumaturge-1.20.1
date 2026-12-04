@@ -5,23 +5,19 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.27-1.20.1
 
 ## 1.1.27 - 2026-12-04
 
-- Magical Forest no longer leaves four-block dots on sharp peaks and cliffs. The rule works per surface column: the
-  column's top quart is found from the climate depth, only that column's own top sample converts, and the neighbour
-  and minimum-component tests count columns instead of samples. A two-column peak cluster is its own tiny component
-  and stays vanilla, while the cell's forest-sized land converts. This replaces the per-sample depth band of 1.1.26.
-- Verified on a fresh world (seed 42424242), post-stop surface scans. Window around cell (4,1): exactly two patches of
-  5,997 and 2,995 samples (348x488 and 276x372 blocks), no smaller patches. Window around cell (2,-1): patches of
-  7,846, 2,427 and 470 samples (408x412, 288x192 and 188x128 blocks) plus one 4x4 grass ledge on a vertical stone
-  cliff; the stone wall is underground by the depth measure and stays vanilla. Stored-biome scans at y=30 and y=0
-  found zero magical forest samples in both windows, so caves stay vanilla.
-- `/locate biome thaumaturge:magical_forest` on that world returns a patch 1,114 blocks from spawn.
-- 581 tests green, 0 failures (three column-component tests and three top-of-column tests; the dead per-sample
-  rule and its four tests were removed in the same pass).
+- Ships the verified whole-cell Magical Forest rule from 1.1.26, rebuilt as 1.1.27. A per-column rewrite was tested
+  this round and is not shipped: on a fresh world it split a cell's land into hundreds of small patches instead of
+  one biome, so the whole-cell rule stays.
+- Fresh-world verification of this rule (seed 42424242, post-stop surface scans of the top non-air block): window
+  around (1793,355): 66,049 samples, 8,992 magical (13.6%), exactly two patches of 5,997 and 2,995 samples (348x488
+  and 276x372 blocks) and nothing smaller. Window around (1207,-644): 16,641 samples, 10,744 magical (64.6%),
+  patches of 7,846, 2,427 and 470 samples (408x412, 288x192, 188x128 blocks) plus one 4x4 grass ledge on a vertical
+  stone cliff; the wall is underground by the climate depth, so it stays vanilla. Stored-biome scans at y=30 and
+  y=0 found zero magical forest samples in both windows. `/locate biome thaumaturge:magical_forest` returns a patch
+  1,114 blocks from spawn.
+- 579 tests green, 0 failures.
 - Existing chunks keep their biomes; the change applies to chunks generated from 1.1.27 on.
-- Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 6f788dcf8af5e7604232da1aee318f19653df9ee5f001f16df969fb9e0b5f82a,
-  34,739,624 bytes).
-- Published source: `Tarawind/thaumaturge-1.20.1` at `ab208ea`; repository build sha256
-  `21a81912967110b5cb575946af57a2bce697e02c8050b911faaa63f591440afd`, 581 tests green.
+- Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 8934b964d092c4b9d87ad64563088a4dae901a61e33cba56900570272b6b5bc2).
 
 ## 1.1.26 - 2026-12-04
 
