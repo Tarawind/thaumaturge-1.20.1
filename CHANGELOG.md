@@ -17,7 +17,7 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1
 - Every forest or flower-forest sample in a qualifying cell converts, so a forest patch is replaced as a whole and no
   threshold can flip between neighbouring samples. A sample also needs one vanilla-forest 4-neighbour in the same
   cell, or in a neighbouring cell of the same region whose coverage passes, and it must belong to a connected
-  forest component of at least 16 samples. The component check rejects 1-, 2- and 3-sample islands, including the
+  forest component of at least 16 samples. The component check rejects isolated 1-, 2- and 3-sample islands, including the
   8x8 and 12x12 splotches the earlier one-neighbour rule could still leave. The neighbour and component answers are
   cached, so the added worldgen cost is one raw biome lookup per sample, not a per-sample search.
 - Rivers stay rivers. Converting them turned a river sample into an isolated magical dot whenever its bank was not
@@ -41,8 +41,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1
   to repair an explored area, delete or regenerate those chunks (or explore beyond them).
 - Release jar `thaumaturge-1.1.24-1.20.1.jar`
   (sha256 ce8565460866d8ebaaa4607b062f97e5443a35b885756c9b3dcbb0dcd157c917, copied to the Desktop).
-  The repository tree's own build is sha256 b93754fb2232c9a8f82aed4ec369193a8f41f11919519d78256156a5d6e1715a (572 tests
-  green there too); source and tests are published on `Tarawind/thaumaturge-1.20.1` at `e40872c`.
+  The repository tree's own build is sha256 c5f84081380f33301dccaec6e69f38ca783830d0168983022ac8f911ce20971c (572 tests
+  green there too); source and tests are published on `Tarawind/thaumaturge-1.20.1` at `e448604`.
 
 ## 1.1.23 - 2026-12-04
 
