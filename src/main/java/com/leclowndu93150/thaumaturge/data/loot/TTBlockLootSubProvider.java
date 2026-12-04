@@ -1,7 +1,5 @@
 package com.leclowndu93150.thaumaturge.data.loot;
 
-import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
-import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.content.aura.node.CopyNodeDataFunction;
 import com.leclowndu93150.thaumaturge.content.decor.BlockCandleHolder;
@@ -13,14 +11,11 @@ import com.leclowndu93150.thaumaturge.content.manabean.BlockEntityManaPod;
 import com.leclowndu93150.thaumaturge.content.manabean.BlockManaPod;
 import com.leclowndu93150.thaumaturge.content.manabean.RandomAspectFunction;
 import com.leclowndu93150.thaumaturge.content.world.crystal.BlockCrystal;
+import com.leclowndu93150.thaumaturge.content.world.crystal.SetCrystalAspectFunction;
 import com.leclowndu93150.thaumaturge.registry.TTBlocks;
-import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
 import com.leclowndu93150.thaumaturge.registry.TTItems;
 import java.util.Set;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
@@ -34,7 +29,6 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
-import com.leclowndu93150.thaumaturge.port.mc.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
@@ -99,10 +93,8 @@ public final class TTBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     private LootTable.Builder crystalTable(BlockCrystal block) {
-        Holder<IAspect> aspect = lookupProvider.lookupOrThrow(IAspect.REGISTRY_KEY).getOrThrow(block.aspect());
         LootPoolSingletonContainer.Builder<?> entry = LootItem.lootTableItem(TTItems.ESSENTIA_CRYSTAL.get())
-                .apply(SetComponentsFunction.setComponent(
-                        TTDataComponents.CRYSTAL_ASPECT.get(), new AspectInstance(aspect, 1)));
+                .apply(SetCrystalAspectFunction.setAspect(block.aspect()));
         for (int size = 1; size <= 3; size++) {
             entry = entry.apply(SetItemCountFunction.setCount(ConstantValue.exactly(size + 1), false)
                     .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
@@ -116,10 +108,8 @@ public final class TTBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     private LootTable.Builder taintRockTable() {
-        Holder<IAspect> vitium = lookupProvider.lookupOrThrow(IAspect.REGISTRY_KEY).getOrThrow(TTAspects.VITIUM);
         LootItem.Builder<?> crystal = LootItem.lootTableItem(TTItems.ESSENTIA_CRYSTAL.get())
-                .apply(SetComponentsFunction.setComponent(
-                        TTDataComponents.CRYSTAL_ASPECT.get(), new AspectInstance(vitium, 1)));
+                .apply(SetCrystalAspectFunction.setAspect(TTAspects.VITIUM));
         return LootTable.lootTable()
                 .withPool(this.applyExplosionCondition(
                         TTBlocks.TAINT_ROCK.get(),
@@ -194,11 +184,8 @@ public final class TTBlockLootSubProvider extends BlockLootSubProvider {
                         .when(HAS_NO_SILK_TOUCH));
     }
 
-    private final HolderLookup.Provider lookupProvider;
-
-    public TTBlockLootSubProvider(HolderLookup.Provider lookupProvider) {
+    public TTBlockLootSubProvider() {
         super(Set.of(), FeatureFlags.DEFAULT_FLAGS);
-        this.lookupProvider = lookupProvider;
     }
 
     @Override

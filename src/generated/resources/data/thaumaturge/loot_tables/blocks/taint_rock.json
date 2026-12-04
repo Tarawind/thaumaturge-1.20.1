@@ -65,7 +65,8 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "function": "thaumaturge:noop"
+              "aspect": "thaumaturge:vitium",
+              "function": "thaumaturge:crystal_aspect"
             }
           ],
           "name": "thaumaturge:essentia_crystal"

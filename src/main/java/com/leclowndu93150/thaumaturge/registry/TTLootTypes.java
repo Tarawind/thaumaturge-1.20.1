@@ -11,7 +11,7 @@ import com.leclowndu93150.thaumaturge.content.entity.loot.DifficultyValue;
 import com.leclowndu93150.thaumaturge.content.entity.loot.LabyrinthBoundCondition;
 import com.leclowndu93150.thaumaturge.content.entity.loot.NoNearbyKinCondition;
 import com.leclowndu93150.thaumaturge.content.entity.loot.RandomChanceByDifficultyCondition;
-import com.leclowndu93150.thaumaturge.port.loot.NoopItemFunction;
+import com.leclowndu93150.thaumaturge.content.world.crystal.SetCrystalAspectFunction;
 import com.leclowndu93150.thaumaturge.port.loot.PortSerializers;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.Registries;
@@ -43,8 +43,6 @@ public final class TTLootTypes {
                     PortSerializers.of(DifficultyValue.MAP_CODEC)));
     public static final DeferredRegister<LootItemFunctionType> FUNCTIONS =
             DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, TTIds.MODID);
-    public static final RegistryObject<LootItemFunctionType> NOOP_FUNCTION = FUNCTIONS.register(
-            "noop", () -> new LootItemFunctionType(NoopItemFunction.SERIALIZER));
     public static final RegistryObject<LootItemFunctionType> COPY_MIRROR_LINK = FUNCTIONS.register(
             "copy_mirror_link", () -> new LootItemFunctionType(CopyMirrorLinkFunction.SERIALIZER));
     public static final RegistryObject<LootItemFunctionType> COPY_BANNER_ASPECT = FUNCTIONS.register(
@@ -55,6 +53,8 @@ public final class TTLootTypes {
             "copy_jar_contents", () -> new LootItemFunctionType(CopyJarContentsFunction.SERIALIZER));
     public static final RegistryObject<LootItemFunctionType> RANDOM_ASPECT = FUNCTIONS.register(
             "random_aspect", () -> new LootItemFunctionType(RandomAspectFunction.SERIALIZER));
+    public static final RegistryObject<LootItemFunctionType> CRYSTAL_ASPECT = FUNCTIONS.register(
+            "crystal_aspect", () -> new LootItemFunctionType(SetCrystalAspectFunction.SERIALIZER));
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, TTIds.MODID);
     public static final RegistryObject<Codec<AddTableLootModifier>> ADD_TABLE =

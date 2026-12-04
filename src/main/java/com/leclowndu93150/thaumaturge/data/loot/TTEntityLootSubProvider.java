@@ -1,7 +1,9 @@
 package com.leclowndu93150.thaumaturge.data.loot;
 
+import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.content.entity.loot.LabyrinthBoundCondition;
 import com.leclowndu93150.thaumaturge.content.entity.loot.NoNearbyKinCondition;
+import com.leclowndu93150.thaumaturge.content.world.crystal.SetCrystalAspectFunction;
 import com.leclowndu93150.thaumaturge.registry.TTBlocks;
 import com.leclowndu93150.thaumaturge.registry.TTEntities;
 import com.leclowndu93150.thaumaturge.registry.TTItems;
@@ -217,7 +219,8 @@ public final class TTEntityLootSubProvider implements LootTableSubProvider {
     }
 
     private LootItem.Builder<?> vitiumCrystal() {
-        return LootItem.lootTableItem(TTItems.ESSENTIA_CRYSTAL.get());
+        return LootItem.lootTableItem(TTItems.ESSENTIA_CRYSTAL.get())
+                .apply(SetCrystalAspectFunction.setAspect(TTAspects.VITIUM));
     }
 
     private LootPool.Builder curioPool(ItemLike curio) {

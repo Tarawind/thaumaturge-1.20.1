@@ -1,4 +1,4 @@
-// 1.20.1	2026-11-27T21:06:01.8560013	Tags for minecraft:worldgen/biome mod id thaumaturge
+// 1.20.1	2026-12-03T20:51:08.5477775	Tags for minecraft:worldgen/biome mod id thaumaturge
 4fa3c84f35cc358230a4511ece201265d4bebc88 data/minecraft/tags/worldgen/biome/is_forest.json
 064269eb510adeec2a48356e15b6c6d68310c092 data/minecraft/tags/worldgen/biome/is_overworld.json
 42d7f45693b54847c20b5f5ab083d343e1c0c14d data/thaumaturge/tags/worldgen/biome/has_cinderpearl.json
@@ -8,7 +8,7 @@
 fc07fa47bd2aad10c49d676cbc4cf9fb07b30aeb data/thaumaturge/tags/worldgen/biome/has_silverwood_abundant.json
 f3ef2895c49e29111297e950661e5bc71a79989e data/thaumaturge/tags/worldgen/biome/has_spawn/brainy_husk.json
 7b6252e272230e56d2b95a28ea87ca0ef8429082 data/thaumaturge/tags/worldgen/biome/has_spawn/pech.json
-0064b2011f84481d5fb33863f41b63d41927b817 data/thaumaturge/tags/worldgen/biome/has_structure/eldritch_obelisk.json
+551968dafa57bd722064e32c33e3734162f77416 data/thaumaturge/tags/worldgen/biome/has_structure/eldritch_obelisk.json
 1d09a0f5902cbcbbdd9c47568c7617bb13214713 data/thaumaturge/tags/worldgen/biome/has_structure/mound.json
 aeace395622251fc8765a1ee06aed82b057dd335 data/thaumaturge/tags/worldgen/biome/is_magical.json
 b9b57757f1688ec72779417dcc1168b60d648ed8 data/thaumaturge/tags/worldgen/biome/is_spooky.json

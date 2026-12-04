@@ -164,7 +164,7 @@ public final class TTDataGenerators {
                 out,
                 Set.of(),
                 List.of(
-                        new LootTableProvider.SubProviderEntry(() -> new TTBlockLootSubProvider(modRegistries.join()), LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(() -> new TTBlockLootSubProvider(), LootContextParamSets.BLOCK),
                         new LootTableProvider.SubProviderEntry(
                                 () -> new TTEntityLootSubProvider(modRegistries.join()), LootContextParamSets.ENTITY),
                         new LootTableProvider.SubProviderEntry(

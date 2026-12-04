@@ -1,7 +1,31 @@
 # Thaumaturge 1.20.1 - version reference
 
 Bump `version` in `build.gradle` (it becomes `mod_version` in `mods.toml`) for every significant change, rebuild the
-release jar and add an entry here. The current jar is `thaumaturge-1.1.21-1.20.1.jar`, built against Forge 47.4.10.
+release jar and add an entry here. The current jar is `thaumaturge-1.1.22-1.20.1.jar`, built against Forge 47.4.10.
+
+## 1.1.22 - 2026-12-04
+
+- Fixed the natural vis crystals dropping "Unknown Vis Crystal". The 1.21.1 tables set the `crystal_aspect` component
+  with `minecraft:set_components`; 1.20.1 has no such loot function and the port's stand-in did nothing, so a mined
+  `crystal_terra` - and every other cluster - arrived with no aspect. A new function, `thaumaturge:crystal_aspect`,
+  writes the component the table names: the seven clusters use their own aspect, and taint rock and the thaumic slime
+  use `vitium`. Drop counts (size + 1) are unchanged and no table gained or lost a fortune roll: the clusters never
+  had one, and taint rock's `table_bonus` chance is untouched. An aspect the player has not discovered still reads
+  "Unknown Aspect Vis Crystal" through `AspectComponents.name`, the same gate every aspect name goes through.
+- `CrystalAspectLootTest` reads the nine shipped tables and fails if one loses its aspect function or names the wrong
+  aspect, and applies the function to a stack through a mocked level and registry. The table cases failed against
+  1.1.21's data and pass now; the apply cases cover the half that was actually broken. The resolved name itself is not
+  unit-tested because this JVM cannot build the item (Forge's `Item` constructor writes to a frozen registry); it was
+  read off the live server's loot message, which renders the same `getName` a tooltip uses:
+  `Dropped 3 [Terra Vis Crystal]`.
+- The dead no-op loot function and its `thaumaturge:noop` registration are gone; no table referenced them any more.
+  `SetComponentsFunction` and `NoopItemFunction` had no other users, and a silently doing-nothing component write is
+  how this bug survived.
+- Checked on the production test server through the same table a player break runs (`/loot ... mine`): all seven
+  clusters dropped their own aspect at the right count (`Terra Vis Crystal`, `Count: 3b`, `crystal_aspect: terra`),
+  and taint rock and the slime each dropped a `vitium` crystal. Server `Done (11.742s)`, clean stop; that first load
+  logged Forge's "unidentified mapping" notices for mods this test world had carried, and later loads logged none.
+- Release jar `thaumaturge-1.1.22-1.20.1.jar`, 558 tests green. The pack itself was not launched here.
 
 ## 1.1.21 - 2026-12-03
 

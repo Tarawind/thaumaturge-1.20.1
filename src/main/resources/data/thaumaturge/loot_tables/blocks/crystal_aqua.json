@@ -8,7 +8,8 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "function": "thaumaturge:noop"
+              "aspect": "thaumaturge:aqua",
+              "function": "thaumaturge:crystal_aspect"
             },
             {
               "add": false,

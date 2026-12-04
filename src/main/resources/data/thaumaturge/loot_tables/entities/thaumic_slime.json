@@ -20,6 +20,12 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "aspect": "thaumaturge:vitium",
+              "function": "thaumaturge:crystal_aspect"
+            }
+          ],
           "name": "thaumaturge:essentia_crystal"
         }
       ],
