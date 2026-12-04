@@ -99,7 +99,7 @@ public final class BiomeInjection {
     private static final int FOREST_CACHE_LIMIT = 65_536;
 
     /** Upper bound on the connected-component cache for forest samples. */
-    private static final int COMPONENT_CACHE_LIMIT = 65_536;
+    private static final int COMPONENT_CACHE_LIMIT = 131_072;
 
     /** A forest component smaller than this is a tiny island and is not converted. */
     private static final int MIN_FOREST_COMPONENT = 16;
@@ -146,35 +146,39 @@ public final class BiomeInjection {
         if (RAW_SAMPLE.get()) {
             return null;
         }
+        ResourceKey<Biome> key = original.unwrapKey().orElse(null);
+        // Most samples are plains, oceans, deserts and so on. Reject them before reading the server state or
+        // computing a 500-block Voronoi cell; only the four replacement targets need either.
+        if (key == null
+                || !key.equals(LUSH_CAVES)
+                        && !key.equals(BEACH)
+                        && !key.equals(FOREST)
+                        && !key.equals(FLOWER_FOREST)) {
+            return null;
+        }
         State current = state();
         if (current == null) {
             return null;
         }
-        ResourceKey<Biome> key = original.unwrapKey().orElse(null);
-        if (key == null) {
-            return null;
-        }
         int blockX = x * 4;
         int blockZ = z * 4;
-        Cell cell = cellAt(blockX, blockZ, current.seed);
         if (key.equals(LUSH_CAVES)) {
-            if (current.magicalForestCaves != null
-                    && regionFor(Target.LUSH_CAVES, cell) == Region.MAGICAL) {
-                return current.magicalForestCaves;
+            if (current.magicalForestCaves == null) {
+                return null;
             }
-            return null;
+            return regionFor(Target.LUSH_CAVES, cellAt(blockX, blockZ, current.seed)) == Region.MAGICAL
+                    ? current.magicalForestCaves
+                    : null;
         }
         if (key.equals(BEACH)) {
-            if (current.taintedLands != null && regionFor(Target.BEACH, cell) == Region.TAINTED) {
-                return current.taintedLands;
+            if (current.taintedLands == null) {
+                return null;
             }
-            return null;
+            return regionFor(Target.BEACH, cellAt(blockX, blockZ, current.seed)) == Region.TAINTED
+                    ? current.taintedLands
+                    : null;
         }
-        // Rivers stay rivers. Converting them made a river sample into a magical dot whenever its bank was not
-        // itself converted, which was worse than the natural gap a river makes through a forest patch.
-        if (!key.equals(FOREST) && !key.equals(FLOWER_FOREST)) {
-            return null;
-        }
+        Cell cell = cellAt(blockX, blockZ, current.seed);
         Region region = regionFor(Target.FOREST, cell);
         Holder<Biome> target = switch (region) {
             case MAGICAL -> current.magicalForest;
@@ -223,12 +227,16 @@ public final class BiomeInjection {
         if (cached != null) {
             return cached;
         }
-        boolean large = forestComponentIsLarge(source, sampler, x, y, z);
-        Boolean raced = current.forestComponents.putIfAbsent(key, large);
+        ComponentScan scan = scanForestComponent(source, sampler, x, y, z);
+        // Fill the cache for the whole visited component, not just the sample that asked. Large forests otherwise
+        // repeat the same 16-sample BFS for every one of their samples during chunk generation.
+        for (CellSample sample : scan.seen()) {
+            current.forestComponents.put(sample, scan.large());
+        }
         if (current.forestComponents.size() > COMPONENT_CACHE_LIMIT) {
             current.forestComponents.clear();
         }
-        return raced != null ? raced : large;
+        return scan.large();
     }
 
     /**
@@ -237,6 +245,14 @@ public final class BiomeInjection {
      * splotch. The search stops at the threshold and is only run once per sample thanks to the component cache.
      */
     static boolean forestComponentIsLarge(
+            BiomeSource source, Climate.Sampler sampler, int quartX, int quartY, int quartZ) {
+        return scanForestComponent(source, sampler, quartX, quartY, quartZ).large();
+    }
+
+    /** Result of a component search: whether it reached the minimum, and every sample it visited. */
+    private record ComponentScan(boolean large, java.util.Set<CellSample> seen) {}
+
+    private static ComponentScan scanForestComponent(
             BiomeSource source, Climate.Sampler sampler, int quartX, int quartY, int quartZ) {
         boolean previous = RAW_SAMPLE.get();
         RAW_SAMPLE.set(true);
@@ -265,7 +281,7 @@ public final class BiomeInjection {
                     }
                 }
             }
-            return seen.size() >= MIN_FOREST_COMPONENT;
+            return new ComponentScan(seen.size() >= MIN_FOREST_COMPONENT, seen);
         } finally {
             RAW_SAMPLE.set(previous);
         }

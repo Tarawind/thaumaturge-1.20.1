@@ -13,7 +13,7 @@ Distribution limits are explained below and are not optional.
 | Java | 17 |
 | Python | 3.x — runs the `verifyHookOverrides` checker during `build` |
 | Mod id | `thaumaturge` |
-| Version | 1.1.24 |
+| Version | 1.1.25 |
 | Curios | optional, 5.14.x — enables the curio slot items (goggles, curiosity band, hover harness) |
 | JEI | optional — nine recipe categories register when it is installed |
 | Jade | optional |
@@ -100,7 +100,7 @@ accepts either `python3` or `python` and fails with a named message if neither i
 ```bash
 export JAVA_HOME=/path/to/jdk-17
 ./gradlew build
-# release jar: build/libs/thaumaturge-1.1.24-1.20.1.jar
+# release jar: build/libs/thaumaturge-1.1.25-1.20.1.jar
 ```
 
 The release jar never contains the debug tooling. A development jar with the in-game harness is built separately and
@@ -108,7 +108,7 @@ must not be distributed:
 
 ```bash
 ./gradlew build -Pdebug
-# build/libs/thaumaturge-1.1.24-1.20.1-debug.jar
+# build/libs/thaumaturge-1.1.25-1.20.1-debug.jar
 ```
 
 `./gradlew runClient` and `./gradlew runServer` start a development client/server in `run/`.

@@ -1,7 +1,21 @@
 # Thaumaturge 1.20.1 - version reference
 
 Bump `version` in `build.gradle` (it becomes `mod_version` in `mods.toml`) for every significant change, rebuild the
-release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1.jar`, built against Forge 47.4.10.
+release jar and add an entry here. The current jar is `thaumaturge-1.1.25-1.20.1.jar`, built against Forge 47.4.10.
+
+## 1.1.25 - 2026-12-04
+
+- Performance follow-up to 1.1.24. Every biome sample used to compute a 500-block Voronoi cell before checking
+  whether its biome was one of the four replacement targets; plains, oceans, deserts and every other biome paid that
+  cost for nothing. Non-target biomes now return before any cell math; only the four targets need a cell. The
+  connected-component cache also stores the whole component the BFS visited instead of only the sample that asked,
+  so a large forest no longer repeats the same 16-sample search for every one of its samples.
+- Measured on the same fresh worlds with the same 289-chunk force-load: 38.0 seconds on 1.1.24, then 25.3 and 25.5
+  seconds on two 1.1.25 runs (same machine). Both servers stayed alive, saved, and logged no ERROR/FATAL or watchdog.
+- No biome behaviour change: the post-stop stored scans have patches [1913, 286, 89] and [1912, 286, 89], 0 one-sample
+  patches and 0 interior samples without a magical neighbour. 572 tests green.
+- Release jar `thaumaturge-1.1.25-1.20.1.jar`
+  (sha256 ebc45f115e296f5bf590abde67ddcac9b9384d2080565be83af10d8e2a44ae24, 34,737,425 bytes) copied to the Desktop.
 
 ## 1.1.24 - 2026-12-04
 
