@@ -16,6 +16,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.25-1.20.1
   patches and 0 interior samples without a magical neighbour. 572 tests green.
 - Release jar `thaumaturge-1.1.25-1.20.1.jar`
   (sha256 ebc45f115e296f5bf590abde67ddcac9b9384d2080565be83af10d8e2a44ae24, 34,737,425 bytes) copied to the Desktop.
+- Published source: `Tarawind/thaumaturge-1.20.1` at `bddcbc8`; repository build sha256
+  `2a6613f12cd7fba115c608e940416afeb8ddedc7c01aa658484a98c9014efc5b`, 572 tests green.
 
 ## 1.1.24 - 2026-12-04
 
