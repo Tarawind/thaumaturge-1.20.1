@@ -20,8 +20,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.27-1.20.1
 - Existing chunks keep their biomes; the change applies to chunks generated from 1.1.27 on.
 - Release jar `thaumaturge-1.1.27-1.20.1.jar` (sha256 6f788dcf8af5e7604232da1aee318f19653df9ee5f001f16df969fb9e0b5f82a,
   34,739,624 bytes).
-- Published source: `Tarawind/thaumaturge-1.20.1` at `3149732`; repository build sha256
-  `cd41f4655681bbbf66ce03c4b5b68b28bcfa67f03dbd562594fb45d07648d92d`, 581 tests green.
+- Published source: `Tarawind/thaumaturge-1.20.1` at `ab208ea`; repository build sha256
+  `21a81912967110b5cb575946af57a2bce697e02c8050b911faaa63f591440afd`, 581 tests green.
 
 ## 1.1.26 - 2026-12-04
 
