@@ -4,7 +4,10 @@ import com.leclowndu93150.thaumaturge.TTIds;
 import com.leclowndu93150.thaumaturge.config.ThaumaturgeCommonConfig;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -13,6 +16,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jspecify.annotations.Nullable;
 
@@ -30,6 +34,10 @@ import org.jspecify.annotations.Nullable;
  * that mapping rather than using an arbitrary threshold: the region size and the share of each replacement are those
  * of the reference. A replacement changes the whole target biome in the cell, which is why a ring is many hundreds of
  * blocks across rather than a speckled patch.
+ *
+ * <p>Only cells that actually contain a forest are converted, and a converted sample needs a converted forest
+ * neighbour. That keeps vanilla's single-cell forest specks (which climate boundaries produce) from turning into
+ * one-block magical-forest dots, while a real forest inside a qualifying cell still converts as one contiguous patch.
  */
 public final class BiomeInjection {
     private static final ResourceKey<Biome> MAGICAL_FOREST = thaumaturge("magical_forest");
@@ -37,6 +45,7 @@ public final class BiomeInjection {
     private static final ResourceKey<Biome> TAINTED_LANDS = thaumaturge("tainted_lands");
     private static final ResourceKey<Biome> FOREST = vanilla("forest");
     private static final ResourceKey<Biome> FLOWER_FOREST = vanilla("flower_forest");
+    private static final ResourceKey<Biome> RIVER = vanilla("river");
     private static final ResourceKey<Biome> BEACH = vanilla("beach");
     private static final ResourceKey<Biome> LUSH_CAVES = vanilla("lush_caves");
 
@@ -57,6 +66,26 @@ public final class BiomeInjection {
 
     private static final int HASH_SHIFT = 8;
     private static final double HASH_RANGE = 1 << 24;
+
+    /**
+     * Offsets, in blocks, of the coarse grid sampled inside one Voronoi cell to decide whether the cell contains a
+     * real forest. A cell is 500 blocks across, so a 5x5 grid at these offsets covers it without touching most of the
+     * neighbouring cells; points that fall over a boundary are discarded. The decision is made once per cell and then
+     * applies to every forest sample in it, so a threshold can no longer flip from one 4-block sample to the next and
+     * leave single-sample specks or fringes.
+     */
+    private static final int[] CELL_SAMPLE_OFFSETS = {-160, -80, 0, 80, 160};
+
+    /** At least this many sampled points must fall inside the cell before its forest coverage is trusted. */
+    private static final int CELL_MIN_SAMPLES = 4;
+
+    /** A cell needs at least a quarter of its sampled area forested (and at least three points) to be converted. */
+    private static final int CELL_FOREST_MIN = 3;
+
+    private static final int CELL_FOREST_DIVISOR = 4;
+
+    /** Set while the vanilla source is sampled for {@link #sampleCellForest}; stops the replacement recursing. */
+    private static final ThreadLocal<Boolean> RAW_SAMPLE = ThreadLocal.withInitial(() -> false);
 
     private static volatile @Nullable State state;
 
@@ -88,11 +117,17 @@ public final class BiomeInjection {
     }
 
     /**
-     * A replacement for a sampled vanilla biome, or {@code null} to keep the original. {@code x} and {@code z} are
-     * biome coordinates (block coordinates divided by four), exactly as the biome source receives them. The reference
-     * region function is sampled in block coordinates, so they are scaled back up before choosing the cell.
+     * A replacement for a sampled vanilla biome, or {@code null} to keep the original. {@code x}, {@code y} and
+     * {@code z} are biome coordinates (block coordinates divided by four), exactly as the biome source receives them.
+     * The reference region function is sampled in block coordinates, so they are scaled back up before choosing the
+     * cell. {@code source} and {@code sampler} are used to test the untouched vanilla forest around the sample (cell
+     * coverage and neighbour connectivity); they must be the source and sampler this sample came from.
      */
-    public static @Nullable Holder<Biome> replace(Holder<Biome> original, int x, int z) {
+    public static @Nullable Holder<Biome> replace(
+            Holder<Biome> original, int x, int y, int z, Climate.Sampler sampler, BiomeSource source) {
+        if (RAW_SAMPLE.get()) {
+            return null;
+        }
         State current = state();
         if (current == null) {
             return null;
@@ -103,28 +138,133 @@ public final class BiomeInjection {
         }
         int blockX = x * 4;
         int blockZ = z * 4;
+        Cell cell = cellAt(blockX, blockZ, current.seed);
         if (key.equals(LUSH_CAVES)) {
             if (current.magicalForestCaves != null
-                    && regionFor(Target.LUSH_CAVES, blockX, blockZ, current.seed) == Region.MAGICAL) {
+                    && regionFor(Target.LUSH_CAVES, cell) == Region.MAGICAL) {
                 return current.magicalForestCaves;
             }
             return null;
         }
         if (key.equals(BEACH)) {
-            if (current.taintedLands != null
-                    && regionFor(Target.BEACH, blockX, blockZ, current.seed) == Region.TAINTED) {
+            if (current.taintedLands != null && regionFor(Target.BEACH, cell) == Region.TAINTED) {
                 return current.taintedLands;
             }
             return null;
         }
-        if (!key.equals(FOREST) && !key.equals(FLOWER_FOREST)) {
+        // Rivers are converted too: a river crossing a magical cell otherwise stays a thin vanilla strip, and sampling
+        // near it (biome blending, maps, /locate) can pick the magic forest next to the river and render as one-block
+        // dots along the water. Filling the river makes the converted area contiguous instead of speckled.
+        if (!key.equals(FOREST) && !key.equals(FLOWER_FOREST) && !key.equals(RIVER)) {
             return null;
         }
-        return switch (regionFor(Target.FOREST, blockX, blockZ, current.seed)) {
+        Region region = regionFor(Target.FOREST, cell);
+        Holder<Biome> target = switch (region) {
             case MAGICAL -> current.magicalForest;
             case TAINTED -> current.taintedLands;
             case DEFAULT -> null;
         };
+        if (target == null
+                || !cellHasForest(current, cell, source, sampler, y)
+                || !connectsToConvertedNeighbour(current, cell, region, source, sampler, x, y, z)) {
+            return null;
+        }
+        return target;
+    }
+
+    /**
+     * Whether the Voronoi cell contains enough vanilla forest to be worth converting. The answer is cached for the
+     * cell and height, so every forest sample at that height gets the same answer. A lone vanilla forest cell (4x4
+     * blocks) or a narrow strip therefore stays vanilla, and converting a forest cannot stop and start between
+     * neighbouring samples and leave a speck of magical forest in the middle of a vanilla forest. Height is part of
+     * the key because a cell can hold a forest at the surface and a cave biome below it; sharing one answer would make
+     * the result depend on which height happened to be sampled first.
+     */
+    private static boolean cellHasForest(
+            State current, Cell cell, BiomeSource source, Climate.Sampler sampler, int quartY) {
+        CellSample key = new CellSample(cell.x(), cell.z(), quartY);
+        Boolean cached = current.cellForest.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        boolean forest = sampleCellForest(cell, current.seed, quartY, source, sampler);
+        Boolean raced = current.cellForest.putIfAbsent(key, forest);
+        return raced != null ? raced : forest;
+    }
+
+    /**
+     * Whether this sample has at least one vanilla-forest neighbour that is itself converted. A forest sample with no
+     * such neighbour would be a single converted cell in the middle of vanilla forest or plains: a one-cell speck, or
+     * the tip of a cell that ends at a Voronoi edge whose other side is not converted. Requiring a converted forest
+     * neighbour makes every converted sample part of a connected patch, so the maps cannot contain lone dots. A cell
+     * interior always has forest neighbours in the same cell and passes; only specks and boundary tips are rejected.
+     */
+    private static boolean connectsToConvertedNeighbour(
+            State current,
+            Cell cell,
+            Region region,
+            BiomeSource source,
+            Climate.Sampler sampler,
+            int x,
+            int y,
+            int z) {
+        boolean previous = RAW_SAMPLE.get();
+        RAW_SAMPLE.set(true);
+        try {
+            for (int direction = 0; direction < 4; direction++) {
+                int neighbourX = direction == 0 ? x + 1 : direction == 1 ? x - 1 : x;
+                int neighbourZ = direction == 2 ? z + 1 : direction == 3 ? z - 1 : z;
+                if (!isForest(source.getNoiseBiome(neighbourX, y, neighbourZ, sampler))) {
+                    continue;
+                }
+                Cell neighbourCell = cellAt(neighbourX * 4, neighbourZ * 4, current.seed);
+                if (neighbourCell.equals(cell)
+                        || regionFor(Target.FOREST, neighbourCell) == region
+                                && cellHasForest(current, neighbourCell, source, sampler, y)) {
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            RAW_SAMPLE.set(previous);
+        }
+    }
+
+    /** Samples a coarse grid inside one cell and reports whether enough of it is vanilla forest. */
+    static boolean sampleCellForest(
+            Cell cell, long seed, int quartY, BiomeSource source, Climate.Sampler sampler) {
+        int featureX = featureBlockX(cell, seed);
+        int featureZ = featureBlockZ(cell, seed);
+        int inside = 0;
+        int forest = 0;
+        boolean previous = RAW_SAMPLE.get();
+        RAW_SAMPLE.set(true);
+        try {
+            for (int offsetX : CELL_SAMPLE_OFFSETS) {
+                for (int offsetZ : CELL_SAMPLE_OFFSETS) {
+                    int blockX = featureX + offsetX;
+                    int blockZ = featureZ + offsetZ;
+                    if (!cellAt(blockX, blockZ, seed).equals(cell)) {
+                        continue;
+                    }
+                    inside++;
+                    if (isForest(source.getNoiseBiome(
+                            QuartPos.fromBlock(blockX), quartY, QuartPos.fromBlock(blockZ), sampler))) {
+                        forest++;
+                    }
+                }
+            }
+        } finally {
+            RAW_SAMPLE.set(previous);
+        }
+        return inside >= CELL_MIN_SAMPLES
+                && forest >= CELL_FOREST_MIN
+                && forest * CELL_FOREST_DIVISOR >= inside;
+    }
+
+    private static boolean isForest(Holder<Biome> biome) {
+        ResourceKey<Biome> key = biome.unwrapKey().orElse(null);
+        return key != null && (key.equals(FOREST) || key.equals(FLOWER_FOREST));
     }
 
     /**
@@ -132,10 +272,14 @@ public final class BiomeInjection {
      * Lithostitched; the weights differ because a region only participates for the biomes in its {@code biomes} list.
      */
     static Region regionFor(Target target, int blockX, int blockZ, long seed) {
+        return regionFor(target, cellAt(blockX, blockZ, seed));
+    }
+
+    static Region regionFor(Target target, Cell cell) {
         int magicalWeight = target.magical ? MAGICAL_WEIGHT : 0;
         int taintedWeight = target.tainted ? TAINTED_WEIGHT : 0;
         int totalWeight = DEFAULT_WEIGHT + magicalWeight + taintedWeight;
-        int bucket = (int) (regionValue(blockX, blockZ, seed) * totalWeight) + 1;
+        int bucket = (int) (cell.value() * totalWeight) + 1;
         if (bucket > DEFAULT_WEIGHT + magicalWeight) {
             return Region.TAINTED;
         }
@@ -152,6 +296,11 @@ public final class BiomeInjection {
      * position.
      */
     static double regionValue(int blockX, int blockZ, long seed) {
+        return cellAt(blockX, blockZ, seed).value();
+    }
+
+    /** The Voronoi cell whose feature point is nearest to a block position. */
+    static Cell cellAt(int blockX, int blockZ, long seed) {
         double scaledX = blockX * REGION_FREQUENCY;
         double scaledZ = blockZ * REGION_FREQUENCY;
         int centreX = Mth.floor(scaledX + 0.5);
@@ -173,7 +322,19 @@ public final class BiomeInjection {
                 }
             }
         }
-        return unit(nearestX, nearestZ, REGION_SALT + 2, seed);
+        return new Cell(nearestX, nearestZ, unit(nearestX, nearestZ, REGION_SALT + 2, seed));
+    }
+
+    /** The block x coordinate of a cell's feature point, used as the centre of its coverage grid. */
+    static int featureBlockX(Cell cell, long seed) {
+        return Mth.floor((cell.x() + signedUnit(cell.x(), cell.z(), REGION_SALT, seed) * CELL_JITTER)
+                / REGION_FREQUENCY);
+    }
+
+    /** The block z coordinate of a cell's feature point, used as the centre of its coverage grid. */
+    static int featureBlockZ(Cell cell, long seed) {
+        return Mth.floor((cell.z() + signedUnit(cell.x(), cell.z(), REGION_SALT + 1, seed) * CELL_JITTER)
+                / REGION_FREQUENCY);
     }
 
     private static double signedUnit(int x, int z, int salt, long seed) {
@@ -215,6 +376,12 @@ public final class BiomeInjection {
         TAINTED
     }
 
+    /** One Voronoi cell: its integer lattice coordinates and its value in {@code [0, 1)}. */
+    record Cell(int x, int z, double value) {}
+
+    /** Cache key for the forest-coverage answer: a cell at one biome height. */
+    record CellSample(int x, int z, int y) {}
+
     enum Target {
         FOREST(true, true),
         BEACH(false, true),
@@ -236,6 +403,7 @@ public final class BiomeInjection {
         final @Nullable Holder<Biome> magicalForest;
         final @Nullable Holder<Biome> magicalForestCaves;
         final @Nullable Holder<Biome> taintedLands;
+        final Map<CellSample, Boolean> cellForest = new ConcurrentHashMap<>();
 
         State(MinecraftServer server) {
             this.server = server;

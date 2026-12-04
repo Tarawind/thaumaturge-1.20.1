@@ -30,7 +30,8 @@ public abstract class MultiNoiseBiomeSourceMixin {
         if (!BiomeInjection.isOverworldSource((BiomeSource) (Object) this)) {
             return;
         }
-        Holder<Biome> replacement = BiomeInjection.replace(cir.getReturnValue(), x, z);
+        Holder<Biome> replacement = BiomeInjection.replace(
+                cir.getReturnValue(), x, y, z, sampler, (BiomeSource) (Object) this);
         if (replacement != null) {
             cir.setReturnValue(replacement);
         }

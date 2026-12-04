@@ -1,7 +1,44 @@
 # Thaumaturge 1.20.1 - version reference
 
 Bump `version` in `build.gradle` (it becomes `mod_version` in `mods.toml`) for every significant change, rebuild the
-release jar and add an entry here. The current jar is `thaumaturge-1.1.23-1.20.1.jar`, built against Forge 47.4.10.
+release jar and add an entry here. The current jar is `thaumaturge-1.1.24-1.20.1.jar`, built against Forge 47.4.10.
+
+## 1.1.24 - 2026-12-04
+
+- Fixed the Magical Forest generating as scattered one-cell splotches instead of full patches. 1.1.23 replaced every
+  `minecraft:forest` and `minecraft:flower_forest` sample inside a magical or tainted cell. Vanilla's climate
+  boundaries produce lone 4x4-block forest samples, and each one became an isolated 4x4 magical-forest dot in plains
+  or beside a river. The first fix in this version looked 32 blocks out from the sample at four compass points; that
+  still passed a speck whenever a real forest happened to lie 32 blocks away in three directions, and a per-sample
+  32-block region inset left small forest islands at the cell edge.
+- The conversion decision is now made per 500-block Voronoi cell, not per sample. A cell is sampled on a 5x5 grid
+  around its feature point; only points inside the cell count, and at least a quarter of them (and at least three)
+  must be vanilla forest. The answer is cached per cell and biome height. A lone forest cell, a narrow strip and a
+  cell that is mostly plains or water are left vanilla; every forest sample in a qualifying cell gets the same
+  answer, so a threshold can no longer flip between neighbouring samples and leave fringes.
+- A converted sample also needs a vanilla-forest neighbour that is itself converted (same cell, or a neighbouring
+  cell of the same region whose forest coverage passes). Combined with the cell-wide answer this makes every
+  converted sample part of a connected patch, which removes specks, one-cell tips and forest-edge islands. Rivers are
+  filled inside qualifying cells so a river crossing the forest cannot split it into thin strips that biome blending
+  paints as dots. The per-sample region inset was removed: it cut forest at the cell edge into small islands, which
+  was a worse artifact than the edge blending it tried to hide.
+- Tests: 568 green. The field tests cover the cell coverage gate (full forest, half forest, no forest, a lone speck),
+  the region shares and 500-block cell size, and the connected-neighbour rule was exercised on a fresh world because it
+  needs the real vanilla source.
+- Live check on a fresh world (seed 1874414209, `world_biome_fix13`): after force-loading 289 chunks around the first
+  located magical forest, a 256x256 stored-biome scan at y=71 found 4225 samples, 2417 magical samples (57.2%) and
+  two patches of 2306 and 111 samples. There were **zero one-sample patches and zero interior samples without a
+  magical neighbour**. The 1.1.23 world on the same scan had 290 hits in patches of 288, 1 and 1. A second scan
+  through `execute if biome` (which applies vanilla biome blending near edges) reports four single samples, all within
+  four blocks of a stored patch edge; the stored chunk data has no isolated cells. `magical_forest_caves` and
+  `tainted_lands` still locate and generate.
+- Server: `Done (59.445s)`, 0 ERROR/FATAL, clean RCON stop (`prodtest/biome_server11.log`); scans in
+  `prodtest/stored_scan13.log` and `prodtest/biome_scan13.log`.
+- Existing chunks keep the biomes they were generated with. The fix applies to chunks generated from 1.1.24 onward;
+  to repair an explored area, delete or regenerate those chunks (or explore beyond them).
+- Release jar `thaumaturge-1.1.24-1.20.1.jar`
+  (sha256 22da439c7f474589651c669982c504f3b6f9e292e656bb3355449ff5206663c0, 34,734,808 bytes) copied to the Desktop;
+  source and tests are published on `Tarawind/thaumaturge-1.20.1`.
 
 ## 1.1.23 - 2026-12-04
 

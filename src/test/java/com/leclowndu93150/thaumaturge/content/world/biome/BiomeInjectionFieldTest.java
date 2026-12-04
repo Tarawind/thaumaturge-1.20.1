@@ -4,6 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -159,4 +166,65 @@ class BiomeInjectionFieldTest {
             }
         }
     }
+
+    @Test
+    void aCellWithAFullForestIsConverted() {
+        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
+        assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, predicateSource((x, z) -> true), null));
+        assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, halfForestAtFeature(cell), null));
+    }
+
+    @Test
+    void aCellWithoutForestIsNotConverted() {
+        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
+        assertFalse(BiomeInjection.sampleCellForest(cell, SEED, 0, predicateSource((x, z) -> false), null));
+    }
+
+    @Test
+    void aCellWithOnlyAForestSpeckIsNotConverted() {
+        // A 4x4-block vanilla forest speck is the one-block dot players used to find in their maps, and the old rule
+        // converted it whenever a real forest happened to lie 32 blocks away. Coverage is measured per cell now, and a
+        // speck cannot cover a quarter of a 500-block cell.
+        BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
+        assertFalse(BiomeInjection.sampleCellForest(cell, SEED, 0, speckAtFeature(cell), null));
+    }
+
+    /** A source that reports forest exactly where the predicate says so. */
+    private static BiomeSource predicateSource(java.util.function.BiPredicate<Integer, Integer> forest) {
+        return new BiomeSource() {
+            @Override
+            public java.util.stream.Stream<Holder<Biome>> collectPossibleBiomes() {
+                return java.util.stream.Stream.of(FOREST_HOLDER, PLAINS_HOLDER);
+            }
+
+            @Override
+            public com.mojang.serialization.Codec<? extends BiomeSource> codec() {
+                return null;
+            }
+
+            @Override
+            public Holder<Biome> getNoiseBiome(int x, int y, int z, net.minecraft.world.level.biome.Climate.Sampler sampler) {
+                return forest.test(x, z) ? FOREST_HOLDER : PLAINS_HOLDER;
+            }
+        };
+    }
+
+    /** Forest in the half of the cell east of its feature point; a real forest covers part of a cell. */
+    private static BiomeSource halfForestAtFeature(BiomeInjection.Cell cell) {
+        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
+        return predicateSource((x, z) -> x >= featureX);
+    }
+
+    /** Forest only in the 5x5 quart samples around the cell's feature point. */
+    private static BiomeSource speckAtFeature(BiomeInjection.Cell cell) {
+        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
+        int featureZ = BiomeInjection.featureBlockZ(cell, SEED) >> 2;
+        return predicateSource((x, z) -> Math.abs(x - featureX) <= 2 && Math.abs(z - featureZ) <= 2);
+    }
+
+    private static final HolderOwner<Biome> OWNER = new HolderOwner<>() {};
+    private static final Holder<Biome> FOREST_HOLDER = Holder.Reference.createStandAlone(
+            OWNER, ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("forest")));
+    private static final Holder<Biome> PLAINS_HOLDER = Holder.Reference.createStandAlone(
+            OWNER, ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("plains")));
 }
