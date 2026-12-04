@@ -24,7 +24,9 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.22-1.20.1
 - Checked on the production test server through the same table a player break runs (`/loot ... mine`): all seven
   clusters dropped their own aspect at the right count (`Terra Vis Crystal`, `Count: 3b`, `crystal_aspect: terra`),
   and taint rock and the slime each dropped a `vitium` crystal. Server `Done (11.742s)`, clean stop; that first load
-  logged Forge's "unidentified mapping" notices for mods this test world had carried, and later loads logged none.
+  logged Forge's "unidentified mapping" notices for mods this test world had carried, and later loads logged none. The
+  jar built from this tree was put through the same check after the push: 9/9 again, `Done (13.088s)`, 0
+  ERROR/FATAL, clean RCON stop.
 - Release jar `thaumaturge-1.1.22-1.20.1.jar`, 558 tests green. The pack itself was not launched here.
 
 ## 1.1.21 - 2026-12-03

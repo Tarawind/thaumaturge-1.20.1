@@ -65,6 +65,8 @@ class CrystalAspectLootTest {
     void applyWritesTheAspectToTheDroppedStack() {
         LootContext context = context(Optional.of(holder("terra")));
 
+        // This stack is air: the test JVM cannot register items. The function is item-agnostic, so this pins the
+        // component write, not an item-type guard.
         ItemStack stack = new ItemStack(TTItems.ESSENTIA_CRYSTAL.get());
         ItemStack result = new SetCrystalAspectFunction(key("terra")).apply(stack, context);
 
