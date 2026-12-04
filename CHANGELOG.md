@@ -20,7 +20,8 @@ release jar and add an entry here. The current jar is `thaumaturge-1.1.25-1.20.1
   not a bit-for-bit determinism oracle. 573 tests green.
 - Release jar `thaumaturge-1.1.25-1.20.1.jar`
   (sha256 f0e7db4aa1acea20bd73fb2ee960b069c19dd459fc92b3cc7e35e76ec01abac0, 34,737,521 bytes) copied to the Desktop.
-- Published source: `Tarawind/thaumaturge-1.20.1` at `COMMIT`; repository build sha256 `GH_SHA`, 573 tests green.
+- Published source: `Tarawind/thaumaturge-1.20.1` at `30d9b60`; repository build sha256
+  `27182c435fb037da6069e7a4f017f52b6098e6e3afef6aec26bfb1ef0f4206b3`, 573 tests green.
 
 ## 1.1.24 - 2026-12-04
 
