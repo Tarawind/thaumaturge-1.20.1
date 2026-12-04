@@ -45,7 +45,6 @@ public final class BiomeInjection {
     private static final ResourceKey<Biome> TAINTED_LANDS = thaumaturge("tainted_lands");
     private static final ResourceKey<Biome> FOREST = vanilla("forest");
     private static final ResourceKey<Biome> FLOWER_FOREST = vanilla("flower_forest");
-    private static final ResourceKey<Biome> RIVER = vanilla("river");
     private static final ResourceKey<Biome> BEACH = vanilla("beach");
     private static final ResourceKey<Biome> LUSH_CAVES = vanilla("lush_caves");
 
@@ -69,23 +68,33 @@ public final class BiomeInjection {
 
     /**
      * Offsets, in blocks, of the coarse grid sampled inside one Voronoi cell to decide whether the cell contains a
-     * real forest. A cell is 500 blocks across, so a 5x5 grid at these offsets covers it without touching most of the
-     * neighbouring cells; points that fall over a boundary are discarded. The decision is made once per cell and then
-     * applies to every forest sample in it, so a threshold can no longer flip from one 4-block sample to the next and
-     * leave single-sample specks or fringes.
+     * real forest. A cell is 500 blocks across; this 7x7 grid spans 480 blocks around the feature point, so a forest
+     * in a corner of the cell is still sampled, while points that fall over a boundary are discarded. The decision is
+     * made once per cell and then applies to every forest sample in it, so a threshold can no longer flip from one
+     * 4-block sample to the next and leave single-sample specks or fringes.
      */
-    private static final int[] CELL_SAMPLE_OFFSETS = {-160, -80, 0, 80, 160};
+    private static final int[] CELL_SAMPLE_OFFSETS = {-240, -160, -80, 0, 80, 160, 240};
 
     /** At least this many sampled points must fall inside the cell before its forest coverage is trusted. */
-    private static final int CELL_MIN_SAMPLES = 4;
+    private static final int CELL_MIN_SAMPLES = 8;
 
     /** A cell needs at least a quarter of its sampled area forested (and at least three points) to be converted. */
     private static final int CELL_FOREST_MIN = 3;
 
     private static final int CELL_FOREST_DIVISOR = 4;
 
-    /** Set while the vanilla source is sampled for {@link #sampleCellForest}; stops the replacement recursing. */
+    /** Set while the vanilla source is sampled for coverage or connectivity; stops the replacement recursing. */
     private static final ThreadLocal<Boolean> RAW_SAMPLE = ThreadLocal.withInitial(() -> false);
+
+    /**
+     * Upper bound on the per-server coverage cache. One entry is one cell at one biome height; a long-running server
+     * exploring a large world would otherwise keep every visited cell forever. Clearing is safe: the next query
+     * recomputes the same answer from the vanilla source.
+     */
+    private static final int CELL_CACHE_LIMIT = 4096;
+
+    /** Upper bound on the raw forest-sample cache used by the one-sample connectivity check. */
+    private static final int FOREST_CACHE_LIMIT = 65_536;
 
     private static volatile @Nullable State state;
 
@@ -152,10 +161,9 @@ public final class BiomeInjection {
             }
             return null;
         }
-        // Rivers are converted too: a river crossing a magical cell otherwise stays a thin vanilla strip, and sampling
-        // near it (biome blending, maps, /locate) can pick the magic forest next to the river and render as one-block
-        // dots along the water. Filling the river makes the converted area contiguous instead of speckled.
-        if (!key.equals(FOREST) && !key.equals(FLOWER_FOREST) && !key.equals(RIVER)) {
+        // Rivers stay rivers. Converting them made a river sample into a magical dot whenever its bank was not
+        // itself converted, which was worse than the natural gap a river makes through a forest patch.
+        if (!key.equals(FOREST) && !key.equals(FLOWER_FOREST)) {
             return null;
         }
         Region region = regionFor(Target.FOREST, cell);
@@ -164,9 +172,10 @@ public final class BiomeInjection {
             case TAINTED -> current.taintedLands;
             case DEFAULT -> null;
         };
-        if (target == null
-                || !cellHasForest(current, cell, source, sampler, y)
-                || !connectsToConvertedNeighbour(current, cell, region, source, sampler, x, y, z)) {
+        if (target == null || !cellHasForest(current, cell, source, sampler, y)) {
+            return null;
+        }
+        if (!connectsToConvertedForest(current, cell, region, source, sampler, x, y, z)) {
             return null;
         }
         return target;
@@ -189,17 +198,20 @@ public final class BiomeInjection {
         }
         boolean forest = sampleCellForest(cell, current.seed, quartY, source, sampler);
         Boolean raced = current.cellForest.putIfAbsent(key, forest);
+        if (current.cellForest.size() > CELL_CACHE_LIMIT) {
+            current.cellForest.clear();
+        }
         return raced != null ? raced : forest;
     }
 
+
     /**
-     * Whether this sample has at least one vanilla-forest neighbour that is itself converted. A forest sample with no
-     * such neighbour would be a single converted cell in the middle of vanilla forest or plains: a one-cell speck, or
-     * the tip of a cell that ends at a Voronoi edge whose other side is not converted. Requiring a converted forest
-     * neighbour makes every converted sample part of a connected patch, so the maps cannot contain lone dots. A cell
-     * interior always has forest neighbours in the same cell and passes; only specks and boundary tips are rejected.
+     * Whether this forest sample has a vanilla-forest 4-neighbour in the same cell or a neighbouring cell of the same
+     * region whose coverage passes. That neighbour is itself converted (same cell gate and region), so one neighbour
+     * is enough to guarantee that every converted forest sample belongs to a connected patch. A lone 4x4 forest speck
+     * has no forest neighbour and is rejected, which is what produced the one-block dots in 1.1.23.
      */
-    private static boolean connectsToConvertedNeighbour(
+    private static boolean connectsToConvertedForest(
             State current,
             Cell cell,
             Region region,
@@ -214,7 +226,7 @@ public final class BiomeInjection {
             for (int direction = 0; direction < 4; direction++) {
                 int neighbourX = direction == 0 ? x + 1 : direction == 1 ? x - 1 : x;
                 int neighbourZ = direction == 2 ? z + 1 : direction == 3 ? z - 1 : z;
-                if (!isForest(source.getNoiseBiome(neighbourX, y, neighbourZ, sampler))) {
+                if (!forestAt(current, source, sampler, neighbourX, y, neighbourZ)) {
                     continue;
                 }
                 Cell neighbourCell = cellAt(neighbourX * 4, neighbourZ * 4, current.seed);
@@ -228,6 +240,22 @@ public final class BiomeInjection {
         } finally {
             RAW_SAMPLE.set(previous);
         }
+    }
+
+    /** Cached raw forest test for a neighbouring sample; the same sample is asked about from four directions. */
+    private static boolean forestAt(
+            State current, BiomeSource source, Climate.Sampler sampler, int x, int y, int z) {
+        CellSample key = new CellSample(x, z, y);
+        Boolean cached = current.forestSamples.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        boolean forest = isForest(source.getNoiseBiome(x, y, z, sampler));
+        Boolean raced = current.forestSamples.putIfAbsent(key, forest);
+        if (current.forestSamples.size() > FOREST_CACHE_LIMIT) {
+            current.forestSamples.clear();
+        }
+        return raced != null ? raced : forest;
     }
 
     /** Samples a coarse grid inside one cell and reports whether enough of it is vanilla forest. */
@@ -404,6 +432,7 @@ public final class BiomeInjection {
         final @Nullable Holder<Biome> magicalForestCaves;
         final @Nullable Holder<Biome> taintedLands;
         final Map<CellSample, Boolean> cellForest = new ConcurrentHashMap<>();
+        final Map<CellSample, Boolean> forestSamples = new ConcurrentHashMap<>();
 
         State(MinecraftServer server) {
             this.server = server;

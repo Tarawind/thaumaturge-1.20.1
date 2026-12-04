@@ -182,11 +182,40 @@ class BiomeInjectionFieldTest {
 
     @Test
     void aCellWithOnlyAForestSpeckIsNotConverted() {
-        // A 4x4-block vanilla forest speck is the one-block dot players used to find in their maps, and the old rule
-        // converted it whenever a real forest happened to lie 32 blocks away. Coverage is measured per cell now, and a
-        // speck cannot cover a quarter of a 500-block cell.
+        // A single quart sample is a 4x4-block vanilla forest speck: the one-block dot players used to find in their
+        // maps. The old rule converted it whenever a real forest happened to lie 32 blocks away. Coverage is measured
+        // per cell now, and one sampled point cannot cover a quarter of a 500-block cell.
         BiomeInjection.Cell cell = BiomeInjection.cellAt(0, 0, SEED);
         assertFalse(BiomeInjection.sampleCellForest(cell, SEED, 0, speckAtFeature(cell), null));
+    }
+
+    @Test
+    void aForestAwayFromTheFeatureIsStillCounted() {
+        // The coverage grid spans 480 blocks (7x7 at 80-block spacing), so a forest offset from the feature point
+        // is still sampled instead of only a small patch centred on it. Use a cell with room on every side so the
+        // forest is inside that cell, not a neighbour's.
+        BiomeInjection.Cell cell = cellWithMargin();
+        int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
+        BiomeSource westernForest = predicateSource((x, z) -> x <= featureX - 20);
+        assertTrue(BiomeInjection.sampleCellForest(cell, SEED, 0, westernForest, null));
+    }
+
+    /** A cell whose feature point is at least 160 blocks inside the cell in all four directions. */
+    private static BiomeInjection.Cell cellWithMargin() {
+        for (int cellX = -8; cellX <= 8; cellX++) {
+            for (int cellZ = -8; cellZ <= 8; cellZ++) {
+                BiomeInjection.Cell cell = BiomeInjection.cellAt(cellX * 500, cellZ * 500, SEED);
+                int featureX = BiomeInjection.featureBlockX(cell, SEED);
+                int featureZ = BiomeInjection.featureBlockZ(cell, SEED);
+                if (BiomeInjection.cellAt(featureX - 160, featureZ, SEED).equals(cell)
+                        && BiomeInjection.cellAt(featureX + 160, featureZ, SEED).equals(cell)
+                        && BiomeInjection.cellAt(featureX, featureZ - 160, SEED).equals(cell)
+                        && BiomeInjection.cellAt(featureX, featureZ + 160, SEED).equals(cell)) {
+                    return cell;
+                }
+            }
+        }
+        throw new AssertionError("no cell with a 160-block margin was found");
     }
 
     /** A source that reports forest exactly where the predicate says so. */
@@ -215,11 +244,11 @@ class BiomeInjectionFieldTest {
         return predicateSource((x, z) -> x >= featureX);
     }
 
-    /** Forest only in the 5x5 quart samples around the cell's feature point. */
+    /** Forest only in the single quart sample at the cell's feature point: a 4x4-block speck. */
     private static BiomeSource speckAtFeature(BiomeInjection.Cell cell) {
         int featureX = BiomeInjection.featureBlockX(cell, SEED) >> 2;
         int featureZ = BiomeInjection.featureBlockZ(cell, SEED) >> 2;
-        return predicateSource((x, z) -> Math.abs(x - featureX) <= 2 && Math.abs(z - featureZ) <= 2);
+        return predicateSource((x, z) -> x == featureX && z == featureZ);
     }
 
     private static final HolderOwner<Biome> OWNER = new HolderOwner<>() {};
