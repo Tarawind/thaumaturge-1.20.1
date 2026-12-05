@@ -13,10 +13,11 @@ Distribution limits are explained below and are not optional.
 | Java | 17 |
 | Python | 3.x — runs the `verifyHookOverrides` checker during `build` |
 | Mod id | `thaumaturge` |
-| Version | 1.1.27 |
+| Version | 1.1.34-tbproto |
 | Curios | optional, 5.14.x — enables the curio slot items (goggles, curiosity band, hover harness) |
 | JEI | optional — nine recipe categories register when it is installed |
 | Jade | optional |
+| TerraBlender | optional, 3.x — when installed, a region owns the overworld Magical Forest (see Worldgen) |
 
 See [`CHANGELOG.md`](CHANGELOG.md) for what changed in each version.
 
@@ -76,7 +77,11 @@ under [Known differences](#known-differences-and-issues) instead of being silent
   cell is one patch about the size of a vanilla forest; ocean, river and beach biomes stay vanilla (a pond inside converted land takes the cell's biome), the surface rule does
   not touch caves, and a three-of-four-neighbour rule plus a 512-sample minimum component keeps four-block islets and
   one-wide riverbank spits from becoming magical. A cell whose land never reaches 512 connected samples stays vanilla,
-  so a cell split by wide rivers produces no patch at all. The
+  so a cell split by wide rivers produces no patch at all.
+  With TerraBlender installed, an optional region (`thaumaturge:magical_forest`, weight 2) takes over the overworld
+  forest instead: the default mapping is TerraBlender's modified vanilla overworld with forest and flower forest
+  replaced, and `useBopTerraBlenderBuilder` switches to Biomes O' Plenty's builder, with a vanilla fallback when BOP
+  is absent. Mana pods hang under logs that overhang open air in Magical Forest chunks, up to five per chunk. The
   Eldritch Ring generates naturally, and chest and mob loot modifiers append their tables without re-entering Forge's
   global loot hook.
 
@@ -112,7 +117,7 @@ accepts either `python3` or `python` and fails with a named message if neither i
 ```bash
 export JAVA_HOME=/path/to/jdk-17
 ./gradlew build
-# release jar: build/libs/thaumaturge-1.1.27-1.20.1.jar
+# release jar: build/libs/thaumaturge-1.1.34-tbproto-1.20.1.jar
 ```
 
 The release jar never contains the debug tooling. A development jar with the in-game harness is built separately and
@@ -120,7 +125,7 @@ must not be distributed:
 
 ```bash
 ./gradlew build -Pdebug
-# build/libs/thaumaturge-1.1.27-1.20.1-debug.jar
+# build/libs/thaumaturge-1.1.34-tbproto-1.20.1-debug.jar
 ```
 
 `./gradlew runClient` and `./gradlew runServer` start a development client/server in `run/`.
