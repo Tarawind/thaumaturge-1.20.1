@@ -36,6 +36,7 @@ final class ConfigLangEn {
             Map.entry("world", "World"),
             Map.entry("world.wussMode", "Wuss Mode"),
             Map.entry("world.generateMagicalForest", "Generate Magical Forest"),
+            Map.entry("world.useBopTerraBlenderBuilder", "Use Biomes O' Plenty Overworld Builder"),
             Map.entry("world.generateMagicalForestCaves", "Generate Magical Forest Caves"),
             Map.entry("world.generateTaintedLands", "Generate Tainted Lands"),
             Map.entry("labyrinth.enabled", "Enable Labyrinths"),

@@ -1,4 +1,4 @@
-// 1.20.1	2026-11-29T12:30:05.576565	Registries
+// 1.20.1	2026-12-05T03:53:44.7902747	Registries
 87c2923795bed06e4e503e2a98fa2598dd56532d data/thaumaturge/damage_type/dissolve.json
 ceeb2990f530ca79bb7baa5830147e793d0b52b8 data/thaumaturge/damage_type/eldritch_spell.json
 f7ef088c6a8c6bf3562dbeef503bd13e77c2ebe0 data/thaumaturge/damage_type/focus_fire.json
@@ -365,7 +365,7 @@ f31eda29cbf9e9220426e00e66f3cee98c7de039 data/thaumaturge/worldgen/placed_featur
 04d2804d4bcadd7b8a3dbac43a1b1f6558dc88be data/thaumaturge/worldgen/placed_feature/magical_cave_trees.json
 6766ce4592c08e3ce429ca201250e3b652775569 data/thaumaturge/worldgen/placed_feature/magical_cave_vishrooms.json
 31ac4fa9097690603bc0914be67a52633136142a data/thaumaturge/worldgen/placed_feature/magic_forest_flora.json
-184f44fab6f57ca127a389f7ee30a191148ff806 data/thaumaturge/worldgen/placed_feature/mana_pods.json
+72915ff60d1102804ec3af31c0e921daa042d3d6 data/thaumaturge/worldgen/placed_feature/mana_pods.json
 ab02c9830af055885c54b84e4e666589cbbd0086 data/thaumaturge/worldgen/placed_feature/nodes_eerie.json
 9f90ed57a36414a41d5dbee406e1a6765925adab data/thaumaturge/worldgen/placed_feature/nodes_magical.json
 7dcc029ca7fc3a314c1a3d7d718ebd993ae77dda data/thaumaturge/worldgen/placed_feature/nodes_nether.json
