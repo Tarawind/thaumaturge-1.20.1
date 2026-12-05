@@ -1,7 +1,32 @@
 # Thaumaturge 1.20.1 - version reference
 
 Bump `version` in `build.gradle` (it becomes `mod_version` in `mods.toml`) for every significant change, rebuild the
-release jar and add an entry here. The current jar is `thaumaturge-1.1.27-1.20.1.jar`, built against Forge 47.4.10.
+release jar and add an entry here. The current jar is `thaumaturge-1.1.34-tbproto-1.20.1.jar`, built against
+Forge 47.4.10.
+
+## 1.1.34-tbproto - 2026-12-05
+
+- TerraBlender, when installed, now owns the overworld Magical Forest through a region of weight 2
+  (`thaumaturge:magical_forest`). The default mapping is TerraBlender's modified vanilla overworld with forest and
+  flower forest replaced; `useBopTerraBlenderBuilder = true` switches to Biomes O' Plenty's overworld builder and
+  replaces `biomesoplenty:woodland`, with a vanilla fallback when BOP is absent. The native whole-cell rule keeps
+  tainted lands and the cave biomes; only its magical-forest branch is gated off. Without TerraBlender the jar boots
+  on the 1.1.27 rule unchanged. TerraBlender is a compile-only dependency here (3.0.1.10 from the Modrinth Maven).
+- Mana pods now generate where the feature needs them: a log directly above air that has air below it. The old pass
+  walked one column upward and re-rolled x/z on every non-air step, so it almost never tested a column with a log
+  overhead. The feature now scans every column of the chunk once, keeps the highest hanging spot per column and
+  hangs up to five pods per chunk; the placed feature drops `in_square` and counts one call per chunk. The cave path
+  keeps its 12 calls, each scanning a 5x5 column box for a single pod.
+- Same-sweep measurement, seed `tbproto-2026-12-05`, 81 forced chunks of Magical Forest: 13 pods in 6 chunks on
+  1.1.29, 50 pods in 10 chunks on 1.1.34. 42 of the 50 have no leaf neighbour; all carry aspects. The biome covers
+  21 of the sweep's chunks, so 10 of the 21 carry pods.
+- The cave path changed with the same rewrite but was not exercised: no magical-forest-caves biome appeared in the
+  swept area.
+- 579 tests green, 0 failures.
+- Existing chunks keep their terrain; pods appear only in chunks generated from this version on.
+- Tested jar `thaumaturge-1.1.34-tbproto-1.20.1.jar` (sha256
+  cdf52d841ee8fcc886c0552ab25236a13fd106ca2a1548297c195f1e096e76e5, 34,743,889 bytes). Repository build from this
+  source (sha256 8f3c585637e8e80013cc1f1b0730efb7df131c360893f20509b30cd83f5b7ece, 34,743,889 bytes), 579 tests green.
 
 ## 1.1.27 - 2026-12-04
 

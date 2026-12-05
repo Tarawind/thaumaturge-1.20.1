@@ -34,7 +34,7 @@ import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 public final class TTPlacedFeatures {
-    private static final int MANA_POD_ATTEMPTS = 10;
+    private static final int MANA_POD_PATCHES = 1;
     public static final ResourceKey<PlacedFeature> GREATWOOD_CHECKED = key("greatwood_checked");
     public static final ResourceKey<PlacedFeature> SILVERWOOD_CHECKED = key("silverwood_checked");
     public static final ResourceKey<PlacedFeature> BIG_MAGIC_CHECKED = key("big_magic_checked");
@@ -313,8 +313,7 @@ public final class TTPlacedFeatures {
                 new PlacedFeature(
                         configured.getOrThrow(TTConfiguredFeatures.MANA_PODS),
                         List.of(
-                                CountPlacement.of(MANA_POD_ATTEMPTS),
-                                InSquarePlacement.spread(),
+                                CountPlacement.of(MANA_POD_PATCHES),
                                 BiomeFilter.biome())));
 
         context.register(
