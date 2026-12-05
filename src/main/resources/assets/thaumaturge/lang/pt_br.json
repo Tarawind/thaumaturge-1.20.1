@@ -2741,6 +2741,7 @@
   "thaumaturge.configuration.triggerIntervalTicks": "Trigger Check Interval",
   "thaumaturge.configuration.types": "Node Types",
   "thaumaturge.configuration.unstableChance": "Unstable Node Chance",
+  "thaumaturge.configuration.useBopTerraBlenderBuilder": "Use Biomes O' Plenty Overworld Builder",
   "thaumaturge.configuration.voidContactDamage": "Void Contact Damage",
   "thaumaturge.configuration.warding": "Warding",
   "thaumaturge.configuration.warmupTicks": "Portal Warmup",

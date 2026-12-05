@@ -2610,6 +2610,7 @@
   "thaumaturge.configuration.triggerIntervalTicks": "触发检查间隔",
   "thaumaturge.configuration.types": "节点类型",
   "thaumaturge.configuration.unstableChance": "震荡节点概率",
+  "thaumaturge.configuration.useBopTerraBlenderBuilder": "Use Biomes O' Plenty Overworld Builder",
   "thaumaturge.configuration.voidContactDamage": "接触虚空伤害",
   "thaumaturge.configuration.warmupTicks": "传送门启动时间",
   "thaumaturge.configuration.wayfinding": "寻路",
