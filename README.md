@@ -140,7 +140,7 @@ Data generation writes to `src/generated/resources` and does not overwrite what 
 
 ## Tests
 
-`./gradlew build` runs the JUnit suite (553 tests), the `verifyHookOverrides` static check for dead 1.21 hook
+`./gradlew build` runs the JUnit suite (579 tests), the `verifyHookOverrides` static check for dead 1.21 hook
 overrides, and `verifyLicensePackaging`. Tests that need a mod-loaded JVM are listed with their reason in
 `src/test/excluded-tests.txt` and are excluded one line at a time.
 
