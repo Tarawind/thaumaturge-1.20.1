@@ -49,9 +49,11 @@ What that means for this repository:
 * Publishing this port — source or a jar built from it — on CurseForge, Modrinth or a similar distribution platform is
   **not** permitted. Neither is mirroring, reuploading or repackaging it elsewhere.
 * The upstream `LICENSE` stays byte-for-byte at the repository root and is carried as `META-INF/LICENSE` in every
-  jar. `CREDITS.md` is carried as `META-INF/CREDITS.md`; it follows the upstream file but adapts the 1.20.1 asset
-  paths, narrows one artist's credit to the textures this port ships, and adds a third-party code section. The
-  `verifyLicensePackaging` Gradle task fails a build whose jar is missing either notice.
+  jar. `CREDITS.md` is carried as `META-INF/CREDITS.md`; it follows the upstream file and records this port's
+  differences inside it: 1.20.1 asset paths, the 1.21.1 port inputs, historical replacement credits, a third-party
+  code section with a Poly Haven CC0 row, and the asset-audit credit split into `ordeaux` and `Reclipse` instead of
+  the upstream joint credit. The `verifyLicensePackaging` Gradle task fails a build whose jar is missing either
+  notice.
 * `src/debug` is development tooling. The normal build compiles it for the `verifyHookOverrides` check, but only the debug
   jar packages it (`./gradlew build -Pdebug`); the release jar never contains it. Do not distribute a debug jar either.
 
