@@ -39,8 +39,8 @@ What that means for this repository:
 * The upstream `LICENSE` and `CREDITS.md` stay byte-for-byte at the repository root, and every built jar carries them
   as `META-INF/LICENSE` and `META-INF/CREDITS.md`. The `verifyLicensePackaging` Gradle task fails a build whose jar is
   missing either notice.
-* `src/debug` is development tooling. It is compiled only by the debug jar (`./gradlew build -Pdebug`) and is never part
-  of the release jar. Do not distribute a debug jar either.
+* `src/debug` is development tooling. Every build compiles it for the `verifyHookOverrides` check, but only the debug
+  jar packages it (`./gradlew build -Pdebug`); the release jar never contains it. Do not distribute a debug jar either.
 
 This backport is not affiliated with or endorsed by the upstream author beyond that permission.
 
@@ -110,9 +110,9 @@ under [Known differences](#known-differences-and-issues) instead of being silent
 ## Building
 
 Java 17 and Python 3 are required. ForgeGradle downloads the Minecraft/Forge artifacts on the first build. The build
-accepts either `python3` or `python` and fails with a named message if neither is a working Python 3. On Windows, enable
-`git config --global core.longpaths true` before cloning: a few generated advancement paths are longer than the legacy
-260-character limit.
+accepts either `python3` or `python` and fails with a named message if neither is a working Python 3. On Windows, a deep
+clone directory can still exceed the legacy 260-character path limit; enabling `git config --global core.longpaths true`
+avoids that.
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17

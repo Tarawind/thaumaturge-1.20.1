@@ -27,8 +27,9 @@ import terrablender.api.Regions;
  * ({@code biomesoplenty:woodland}). This is a separate TerraBlender region, not an overlay on BOP
  * or vanilla.
  *
- * <p>TerraBlender is the only required biome injector. This class is loaded from {@link Thaumaturge}
- * whenever TerraBlender is installed. BOP is optional in both modes.
+ * <p>TerraBlender is the only supported biome injector; without it the native whole-cell rule stays in
+ * charge. This class is loaded from {@link Thaumaturge} whenever TerraBlender is installed. BOP is optional
+ * in both modes.
  */
 public final class TerraBlenderMagicalForest {
     private static final ResourceKey<Biome> BOP_WOODLAND = ResourceKey.create(
