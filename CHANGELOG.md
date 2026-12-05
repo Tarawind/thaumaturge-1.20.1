@@ -17,16 +17,21 @@ Forge 47.4.10.
   overhead. The feature now scans every column of the chunk once, keeps the highest hanging spot per column and
   hangs up to five pods per chunk; the placed feature drops `in_square` and counts one call per chunk. The cave path
   keeps its 12 calls, each scanning a 5x5 column box for a single pod.
-- Same-sweep measurement, seed `tbproto-2026-12-05`, 81 forced chunks of Magical Forest: 13 pods in 6 chunks on
-  1.1.29, 50 pods in 10 chunks on 1.1.34. 42 of the 50 have no leaf neighbour; all carry aspects. The biome covers
+- Same-sweep measurement, seed `tbproto-2026-12-05`, 81 forced chunks of Magical Forest: 13 pods in 6 chunks with
+  the 1.1.29 prototype, 50 pods in 10 chunks on 1.1.34. 42 of the 50 have no leaf neighbour; all carry aspects. The biome covers
   21 of the sweep's chunks, so 10 of the 21 carry pods.
 - The cave path changed with the same rewrite but was not exercised: no magical-forest-caves biome appeared in the
   swept area.
 - 579 tests green, 0 failures.
 - Existing chunks keep their terrain; pods appear only in chunks generated from this version on.
-- Tested jar `thaumaturge-1.1.34-tbproto-1.20.1.jar` (sha256
-  cdf52d841ee8fcc886c0552ab25236a13fd106ca2a1548297c195f1e096e76e5, 34,743,889 bytes). Repository build from this
-  source (sha256 8f3c585637e8e80013cc1f1b0730efb7df131c360893f20509b30cd83f5b7ece, 34,743,889 bytes), 579 tests green.
+- Jar `thaumaturge-1.1.34-tbproto-1.20.1.jar` (sha256
+  4ede662f135475204587ac97955ef76db93284d8f452b0b75c58b671d1b22f5f, 34,743,947 bytes) built from this working tree
+  with LF endings, 579 tests green. Pod and biome behaviour was verified with the identical feature code in the
+  pre-label build (sha256 cdf52d841ee8fcc886c0552ab25236a13fd106ca2a1548297c195f1e096e76e5). A checkout that
+  converts line endings (`core.autocrlf=true`) produces a jar of different size from the same commit, so hash the
+  artifact you build.
+- Prototype builds 1.1.28 through 1.1.33 were local iterations and are not published in this repository; their
+  changes are folded into this entry.
 
 ## 1.1.27 - 2026-12-04
 
