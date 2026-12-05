@@ -180,6 +180,18 @@ public final class Thaumaturge {
 
         LabyrinthHelper.bind(new LabyrinthBindings());
         if (ModList.get().isLoaded(TTIds.CURIOS)) ThaumaturgeCuriosCompat.init(modBus);
+        // TerraBlender is optional. The region uses the modified-vanilla mapping by default;
+        // BOP's overworld builder is an opt-in mode with a vanilla fallback. The class is named
+        // as a string so the jar still boots without TerraBlender.
+        if (ModList.get().isLoaded("terrablender")) {
+            try {
+                Class.forName("com.leclowndu93150.thaumaturge.compat.terrablender.TerraBlenderMagicalForest")
+                        .getMethod("register")
+                        .invoke(null);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                LOGGER.error("TerraBlender magical forest compatibility failed to initialize", e);
+            }
+        }
         net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
                 net.minecraftforge.api.distmarker.Dist.CLIENT,
                 () -> com.leclowndu93150.thaumaturge.client.ThaumaturgeClient::init);

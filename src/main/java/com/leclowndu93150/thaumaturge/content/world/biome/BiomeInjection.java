@@ -30,6 +30,9 @@ import org.jspecify.annotations.Nullable;
  * 1.21 biome-injector/region API, so this is the native equivalent: the three biomes are added to the source's
  * possible-biome set and the target biomes inside the same regions are replaced at sampling time.
  *
+ * <p>This is a native implementation: it does not load or require Lithostitched. The mod is cited only as the
+ * 1.21.1 reference for the region function.
+ *
  * <p>The 1.21.1 reference uses Lithostitched's overworld region function: cellular noise at frequency {@code 0.002}
  * in block coordinates, which makes one Voronoi cell 500 blocks across. Each cell has one value in {@code [0, 1)};
  * the registered regions divide that value range by weight. The reference regions are default 100, magical forest 60
@@ -138,6 +141,14 @@ public final class BiomeInjection {
 
     private static volatile @Nullable State state;
 
+    /** Set while a TerraBlender region owns the overworld magical forest. */
+    private static volatile boolean terraBlenderRegionActive;
+
+    /** Called by the TerraBlender compatibility once its region is registered. */
+    public static void setTerraBlenderRegionActive(boolean active) {
+        terraBlenderRegionActive = active;
+    }
+
     private BiomeInjection() {}
 
     /** The enabled Thaumaturge biomes, for the biome source's possible-biome set. */
@@ -157,6 +168,11 @@ public final class BiomeInjection {
             holders.add(current.taintedLands);
         }
         return holders;
+    }
+
+    /** The magical-forest key shared with the prototype TerraBlender region. */
+    public static ResourceKey<Biome> magicalForestKey() {
+        return MAGICAL_FOREST;
     }
 
     /** Whether this is the biome source of the server's actual overworld. */
@@ -212,6 +228,10 @@ public final class BiomeInjection {
         }
         Cell cell = cellAt(blockX, blockZ, current.seed);
         Region region = regionFor(Target.FOREST, cell);
+        // The prototype TerraBlender region owns magical forest; keep native tainted lands and caves.
+        if (region == Region.MAGICAL && terraBlenderRegionActive) {
+            return null;
+        }
         if (region == Region.TAINTED) {
             // Tainted lands keep the reference's forest-shaped patches; a component test drops lone forest specks.
             if (current.taintedLands == null || !isForest(key)) {

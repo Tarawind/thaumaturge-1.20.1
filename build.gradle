@@ -74,6 +74,8 @@ dependencies {
     compileOnly fg.deobf('mezz.jei:jei-1.20.1-common-api:15.2.0.27')
     compileOnly fg.deobf('maven.modrinth:jade:11.13.3+forge')
     compileOnly 'org.jspecify:jspecify:1.0.0'
+    // TerraBlender is optional at runtime; compile against its API only.
+    compileOnly fg.deobf('maven.modrinth:terrablender:3.0.1.10')
 
     // The upstream 1.21 project ships 346 JUnit 5 tests; they come across unchanged where the API allows it.
     testImplementation platform('org.junit:junit-bom:5.11.4')

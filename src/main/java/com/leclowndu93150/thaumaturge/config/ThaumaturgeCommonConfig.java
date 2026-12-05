@@ -7,6 +7,7 @@ public final class ThaumaturgeCommonConfig {
 
     public static final ForgeConfigSpec.BooleanValue WUSS_MODE;
     public static final ForgeConfigSpec.BooleanValue GENERATE_MAGICAL_FOREST;
+    public static final ForgeConfigSpec.BooleanValue USE_BOP_TERRABLENDER_BUILDER;
     public static final ForgeConfigSpec.BooleanValue GENERATE_MAGICAL_FOREST_CAVES;
     public static final ForgeConfigSpec.BooleanValue GENERATE_TAINTED_LANDS;
     public static final ForgeConfigSpec.DoubleValue TAINT_SPREAD_RATE;
@@ -68,6 +69,11 @@ public final class ThaumaturgeCommonConfig {
         GENERATE_MAGICAL_FOREST = builder.comment(
                         "Generate Magical Forest biomes. Takes effect when world data is loaded; existing chunks are unchanged.")
                 .define("generateMagicalForest", true);
+        USE_BOP_TERRABLENDER_BUILDER = builder.comment(
+                        "Use Biomes O' Plenty's overworld biome builder for the TerraBlender magical forest region. "
+                                + "When false (the default), TerraBlender's modified-vanilla forest mapping is used. "
+                                + "Requires a fresh world.")
+                .define("useBopTerraBlenderBuilder", false);
         GENERATE_MAGICAL_FOREST_CAVES = builder.comment(
                         "Generate Magical Forest Caves biomes. Takes effect when world data is loaded; existing chunks are unchanged.")
                 .define("generateMagicalForestCaves", true);
