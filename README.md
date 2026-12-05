@@ -6,6 +6,18 @@ Leclowndu93150 — to Minecraft 1.20.1 on Forge.
 This repository hosts **source code only**. No jar is attached here; build one for yourself with `./gradlew build`.
 Distribution limits are explained below and are not optional.
 
+## Downloading 1.1.34
+
+The 1.1.34 source is the tag [`v1.1.34-tbproto`](https://github.com/Tarawind/thaumaturge-1.20.1/tree/v1.1.34-tbproto).
+Download that tag (Code → Download ZIP) rather than `main`, which moves ahead:
+
+```bash
+./gradlew build
+# build/libs/thaumaturge-1.1.34-tbproto-1.20.1.jar
+```
+
+The jar is named `1.1.34-tbproto`; `mods.toml` reports `1.1.34` because the build splits the version at the first `-`.
+
 | | |
 |---|---|
 | Minecraft | 1.20.1 |
@@ -36,10 +48,11 @@ What that means for this repository:
 * Hosting this source on GitHub is permitted, and this is the only place it is published.
 * Publishing this port — source or a jar built from it — on CurseForge, Modrinth or a similar distribution platform is
   **not** permitted. Neither is mirroring, reuploading or repackaging it elsewhere.
-* The upstream `LICENSE` and `CREDITS.md` stay byte-for-byte at the repository root, and every built jar carries them
-  as `META-INF/LICENSE` and `META-INF/CREDITS.md`. The `verifyLicensePackaging` Gradle task fails a build whose jar is
-  missing either notice.
-* `src/debug` is development tooling. Every build compiles it for the `verifyHookOverrides` check, but only the debug
+* The upstream `LICENSE` stays byte-for-byte at the repository root and is carried as `META-INF/LICENSE` in every
+  jar. `CREDITS.md` is carried as `META-INF/CREDITS.md`; it follows the upstream file but adapts the 1.20.1 asset
+  paths, narrows one artist's credit to the textures this port ships, and adds a third-party code section. The
+  `verifyLicensePackaging` Gradle task fails a build whose jar is missing either notice.
+* `src/debug` is development tooling. The normal build compiles it for the `verifyHookOverrides` check, but only the debug
   jar packages it (`./gradlew build -Pdebug`); the release jar never contains it. Do not distribute a debug jar either.
 
 This backport is not affiliated with or endorsed by the upstream author beyond that permission.
